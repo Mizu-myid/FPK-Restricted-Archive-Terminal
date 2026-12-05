@@ -228,6 +228,11 @@
     .touch-ripple::before { top: 10px; left: -4px; width: 30px; height: 1px; }
     .touch-ripple::after { left: 10px; top: -4px; height: 30px; width: 1px; }
     @keyframes ripplePulse { 0% { opacity: .95; transform: translate(-50%,-50%) scale(.75); } 100% { opacity: 0; transform: translate(-50%,-50%) scale(1.45); } }
+
+    #boot-overlay { animation: bootFlicker 2.6s infinite; }
+    #boot-overlay.boot-fade { opacity: 0; transition: opacity .45s ease-out; animation: none; }
+    @keyframes bootFlicker { 0%,90%,100% { opacity: 1; } 92% { opacity: .78; } 94% { opacity: .96; } 96% { opacity: .68; } }
+    .boot-glitch { text-shadow: -1px 0 rgba(158,31,31,.85), 1px 0 rgba(72,209,66,.5); letter-spacing: .12em; }
   </style>
 </head>
 <body class="bg-void text-ash min-h-screen flex flex-col selection:bg-crimson selection:text-white">
@@ -287,6 +292,19 @@
   <!-- ========================================================================
        MAIN APPLICATION SHELL
        ======================================================================== -->
+  <!-- Boot intro (plays after the gateway tap) -->
+  <div id="boot-overlay" class="fixed inset-0 z-[9996] hidden bg-void flex items-center justify-center p-4" aria-hidden="true">
+    <div class="w-full max-w-xl font-tech text-xs sm:text-sm text-ash">
+      <div class="text-crimson tracking-widest mb-3 text-[11px]">// TTY0 // ONION BOOT SEQUENCE // DO NOT POWER OFF</div>
+      <div id="boot-log" class="space-y-1 min-h-[150px] break-all"></div>
+      <div class="mt-4 flex items-center gap-2 text-[11px] text-dim">
+        <div class="flex-1 h-2 border border-borderline bg-void"><div id="boot-bar" class="h-full bg-phosphor" style="width:0%;transition:width .25s linear"></div></div>
+        <span id="boot-pct" class="text-phosphor w-9 text-right">0%</span>
+      </div>
+      <div class="mt-3 text-[10px] text-dim">[ TAP / KEY TO SKIP ]</div>
+    </div>
+  </div>
+
   <div id="app-shell" class="flex-1 flex flex-col max-w-[1440px] w-full mx-auto px-2 sm:px-5 py-3 sm:py-4">
 
     <!-- TOP CLASSIFICATION & TELEMETRY BAR -->
@@ -898,43 +916,314 @@
     }
 
 
-    // Adapter: keeps the v-original API (sfx.enabled, playClickClack, ...) on top of the warm v1 engine
+    // Adapter: original SFX sound design (v-original) on top of the warm/loud v1 output chain.
+    // SFX, DRONE and LIVE (ambient layer) are three fully independent switches.
     class SoundEngine extends HijackedTerminalAudio {
       constructor() {
         super();
-        this.sfxOn = true;          // SFX are ON from the very start
+        this.sfxOn = true;           // SFX ON from the start
+        this.sfxIn = null;
         this.droneActive = false;
         this.droneNodes = null;
         this.lastTickTime = 0;
+        this.lastAim = 0;
       }
       get enabled() { return this.sfxOn; }
       set enabled(v) { this.sfxOn = !!v; }
 
-      // Soft hover tick (warm, rate-limited so it never gets tiring)
+      init() {
+        super.init();
+        if (!this.ctx || this.sfxIn) return;
+        // Master is always at full level; LIVE no longer mutes everything
+        this.masterGain.gain.value = 1.8;
+        // SFX bus: original-sound effects, boosted to v1 loudness, only the very top end softened (4.2 kHz)
+        this.sfxIn = this.ctx.createGain();
+        this.sfxIn.gain.value = 2.6;
+        const tone = this.ctx.createBiquadFilter();
+        tone.type = 'lowpass'; tone.frequency.value = 4200; tone.Q.value = 0.5;
+        this.sfxIn.connect(tone);
+        tone.connect(this.compressor);
+      }
+
+      toggleLive() {                 // LIVE = ambient layer only (hum, remote typing, whispers)
+        this.init();
+        this.isLive = !this.isLive;
+        if (this.isLive) this.startHijackedAtmosphere(); else this.stopHijackedAtmosphere();
+        return this.isLive;
+      }
+
+      // 1. Ultra-short faint mechanical relay tick (~12ms)
       playHoverTick() {
-        if (!this.sfxOn || !this.isLive || !this.ctx || this.ctx.state !== 'running') return;
+        if (!this.enabled || !this.ctx || this.ctx.state !== 'running') return;
         const now = this.ctx.currentTime;
-        if (now - this.lastTickTime < 0.06) return;
+        if (now - this.lastTickTime < 0.045) return; // Rate limit ticks
         this.lastTickTime = now;
+
         try {
-          const o = this.ctx.createOscillator(), g = this.ctx.createGain();
-          o.type = 'triangle';
-          o.frequency.setValueAtTime(330, now);
-          o.frequency.exponentialRampToValueAtTime(150, now + 0.025);
-          g.gain.setValueAtTime(0.1, now);
-          g.gain.exponentialRampToValueAtTime(0.001, now + 0.028);
-          o.connect(g); g.connect(this.toneCap);
-          o.start(now); o.stop(now + 0.03);
+          const bufferSize = Math.floor(this.ctx.sampleRate * 0.012);
+          const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buffer.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) {
+            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.25));
+          }
+
+          const noise = this.ctx.createBufferSource();
+          noise.buffer = buffer;
+
+          const filter = this.ctx.createBiquadFilter();
+          filter.type = 'highpass';
+          filter.frequency.value = 2600;
+
+          const gain = this.ctx.createGain();
+          gain.gain.setValueAtTime(0.035, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.012);
+
+          noise.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.sfxIn);
+
+          noise.start(now);
         } catch (e) {}
       }
-      playClickClack() { if (this.sfxOn) this.playRelayTick(); }
-      playDossierSweep(opening = true) { if (this.sfxOn) this.playMagneticLatch(opening); }
-      startTouchDrone() { if (this.sfxOn) this.startTouchIntercept(); }
-      stopTouchDrone() { this.stopTouchIntercept(); }
 
-      // DRONE: audible CRT carrier hum. Sawtooth 55/58 Hz (3 Hz beat) + 110 Hz body so that
-      // phone/laptop speakers can actually reproduce it, shaped by a slow "breathing" lowpass.
-      // Routed through the same warm chain (lowpass -> compressor -> master) as everything else.
+      // 2. Crisp, cold vintage terminal key/switch clack
+      playClickClack() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        try {
+          const now = this.ctx.currentTime;
+
+          // Oscillator punch
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(420, now);
+          osc.frequency.exponentialRampToValueAtTime(68, now + 0.038);
+
+          gain.gain.setValueAtTime(0.11, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.04);
+
+          osc.connect(gain);
+          gain.connect(this.sfxIn);
+          osc.start(now);
+          osc.stop(now + 0.042);
+
+          // Mechanical transient click
+          const bufLen = Math.floor(this.ctx.sampleRate * 0.016);
+          const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+          const ch = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) {
+            ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufLen * 0.3));
+          }
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = 1850;
+          bp.Q.value = 1.8;
+
+          const nGain = this.ctx.createGain();
+          nGain.gain.setValueAtTime(0.09, now);
+          nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.016);
+
+          src.connect(bp);
+          bp.connect(nGain);
+          nGain.connect(this.sfxIn);
+          src.start(now);
+        } catch (e) {}
+      }
+
+      // 3. Low eerie metallic resonance / muffled radio static sweep (~180ms)
+      playDossierSweep(isOpening = true) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+
+        try {
+          const now = this.ctx.currentTime;
+          const dur = 0.18;
+
+          // Metallic dual-oscillator sweep
+          const osc1 = this.ctx.createOscillator();
+          const osc2 = this.ctx.createOscillator();
+          const filter = this.ctx.createBiquadFilter();
+          const gain = this.ctx.createGain();
+
+          osc1.type = 'sawtooth';
+          osc2.type = 'sine';
+
+          if (isOpening) {
+            osc1.frequency.setValueAtTime(92, now);
+            osc1.frequency.exponentialRampToValueAtTime(164, now + dur);
+            osc2.frequency.setValueAtTime(138, now);
+            osc2.frequency.exponentialRampToValueAtTime(246, now + dur);
+          } else {
+            osc1.frequency.setValueAtTime(164, now);
+            osc1.frequency.exponentialRampToValueAtTime(74, now + dur);
+            osc2.frequency.setValueAtTime(246, now);
+            osc2.frequency.exponentialRampToValueAtTime(110, now + dur);
+          }
+
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(480, now);
+          filter.Q.value = 4.5;
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.08, now + 0.03);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+          osc1.connect(filter);
+          osc2.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.sfxIn);
+
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + dur + 0.01);
+          osc2.stop(now + dur + 0.01);
+        } catch (e) {}
+      }
+
+      // 4. Screen Touch / Long-Press Sub-bass Hum + Faint Geiger Crackle
+      startTouchDrone() {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx || this.touchNodes) return;
+
+        try {
+          const now = this.ctx.currentTime;
+
+          // Sub-bass 48Hz hum
+          const subOsc = this.ctx.createOscillator();
+          subOsc.type = 'sine';
+          subOsc.frequency.setValueAtTime(48, now);
+
+          const subGain = this.ctx.createGain();
+          subGain.gain.setValueAtTime(0.001, now);
+          subGain.gain.linearRampToValueAtTime(0.075, now + 0.14);
+
+          subOsc.connect(subGain);
+          subGain.connect(this.sfxIn);
+          subOsc.start(now);
+
+          // Sparse Geiger-like static crackle loop
+          const bufLen = this.ctx.sampleRate * 1.5;
+          const buf = this.ctx.createBuffer(1, bufLen, this.ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufLen; i++) {
+            data[i] = Math.random() > 0.9965 ? (Math.random() * 2 - 1) * 0.65 : 0;
+          }
+
+          const crackleSrc = this.ctx.createBufferSource();
+          crackleSrc.buffer = buf;
+          crackleSrc.loop = true;
+
+          const hp = this.ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.value = 1600;
+
+          const crackleGain = this.ctx.createGain();
+          crackleGain.gain.setValueAtTime(0.001, now);
+          crackleGain.gain.linearRampToValueAtTime(0.045, now + 0.12);
+
+          crackleSrc.connect(hp);
+          hp.connect(crackleGain);
+          crackleGain.connect(this.sfxIn);
+          crackleSrc.start(now);
+
+          this.touchNodes = { subOsc, subGain, crackleSrc, crackleGain };
+        } catch (e) {}
+      }
+
+      stopTouchDrone() {
+        if (!this.touchNodes || !this.ctx) return;
+        const nodes = this.touchNodes;
+        this.touchNodes = null;
+        try {
+          const now = this.ctx.currentTime;
+          nodes.subGain.gain.cancelScheduledValues(now);
+          nodes.subGain.gain.setValueAtTime(nodes.subGain.gain.value, now);
+          nodes.subGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+
+          nodes.crackleGain.gain.cancelScheduledValues(now);
+          nodes.crackleGain.gain.setValueAtTime(nodes.crackleGain.gain.value, now);
+          nodes.crackleGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+
+          setTimeout(() => {
+            try {
+              nodes.subOsc.stop();
+              nodes.crackleSrc.stop();
+            } catch (e) {}
+          }, 210);
+        } catch (e) {}
+      }
+
+
+      // Short filtered-noise crackle (gives small speakers some top end)
+      _crackle(now, freq, peak, dur) {
+        const n = Math.floor(this.ctx.sampleRate * dur), buf = this.ctx.createBuffer(1, n, this.ctx.sampleRate);
+        const ch = buf.getChannelData(0);
+        for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * Math.exp(-i / (n * 0.3));
+        const s = this.ctx.createBufferSource(), bp = this.ctx.createBiquadFilter(), g = this.ctx.createGain();
+        s.buffer = buf; bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = 1.4;
+        g.gain.setValueAtTime(peak, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        s.connect(bp); bp.connect(g); g.connect(this.sfxIn); s.start(now);
+      }
+      _tone(type, f0, f1, peak, dur, now) {
+        const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+        o.type = type; o.frequency.setValueAtTime(f0, now); o.frequency.exponentialRampToValueAtTime(f1, now + dur);
+        g.gain.setValueAtTime(peak, now); g.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        o.connect(g); g.connect(this.sfxIn); o.start(now); o.stop(now + dur + 0.01);
+      }
+
+      // Extra layer while pointing at / pressing options (rows scan with rising pitch, buttons buzz, etc.)
+      playAim(kind, seed = 0) {
+        if (!this.sfxOn || !this.ctx || !this.sfxIn || this.ctx.state !== 'running') return;
+        const now = this.ctx.currentTime;
+        if (now - this.lastAim < 0.07) return;
+        this.lastAim = now;
+        try {
+          if (kind === 'row') {
+            const f = 560 + (seed % 14) * 42;
+            this._tone('sine', f, f * 1.18, 0.05, 0.05, now); this._crackle(now, 3000, 0.03, 0.02);
+          } else if (kind === 'head') {
+            this._tone('sine', 900, 520, 0.05, 0.07, now); this._crackle(now, 2400, 0.03, 0.03);
+          } else if (kind === 'field') {
+            this._tone('sine', 620, 940, 0.05, 0.08, now);
+          } else if (kind === 'lock') {
+            this._tone('triangle', 420, 190, 0.08, 0.06, now); this._crackle(now, 1800, 0.05, 0.03);
+          } else {                   // button / tab: relay buzz + static
+            this._tone('square', 130, 95, 0.03, 0.08, now); this._crackle(now, 2200, 0.045, 0.05);
+          }
+        } catch (e) {}
+      }
+
+      // Boot-intro sounds (follow the SFX switch)
+      playBootBlip() {
+        if (!this.sfxOn || !this.ctx || !this.sfxIn) return;
+        try { const n = this.ctx.currentTime; this._tone('square', 880, 760, 0.035, 0.03, n); } catch (e) {}
+      }
+      playHandshake() {              // old modem-style warble
+        if (!this.sfxOn || !this.ctx || !this.sfxIn) return;
+        try {
+          const n = this.ctx.currentTime;
+          for (let i = 0; i < 9; i++) this._tone('sine', i % 2 ? 2100 : 1300, i % 2 ? 1900 : 1500, 0.035, 0.07, n + i * 0.08);
+          this._crackle(n, 2600, 0.04, 0.6);
+        } catch (e) {}
+      }
+      playAccessThud() {
+        if (!this.sfxOn || !this.ctx || !this.sfxIn) return;
+        try {
+          const n = this.ctx.currentTime;
+          this._tone('sine', 110, 42, 0.3, 0.4, n); this._tone('triangle', 260, 120, 0.12, 0.12, n);
+          this._crackle(n, 1500, 0.08, 0.2);
+        } catch (e) {}
+      }
+
+      // DRONE: audible CRT carrier hum (independent of SFX and LIVE)
       toggleAmbientDrone() {
         this.init();
         if (!this.ctx) return false;
@@ -1006,6 +1295,10 @@
       biometricCoords: document.getElementById('biometric-coords'),
       btnToggleAudio: document.getElementById('btn-toggle-audio'),
       interceptBanner: document.getElementById('intercept-banner'),
+      bootOverlay: document.getElementById('boot-overlay'),
+      bootLog: document.getElementById('boot-log'),
+      bootBar: document.getElementById('boot-bar'),
+      bootPct: document.getElementById('boot-pct'),
       btnToggleSfx: document.getElementById('btn-toggle-sfx'),
       btnToggleDrone: document.getElementById('btn-toggle-drone'),
       btnToggleRedact: document.getElementById('btn-toggle-redact'),
@@ -1434,6 +1727,60 @@
       }, 950);
     }
 
+    // Boot intro: old-school onion-router handshake. Tap / key to skip.
+    function runBootIntro() {
+      const ov = dom.bootOverlay, logEl = dom.bootLog;
+      let skipped = false, done = false;
+      const sleep = (ms) => new Promise(r => setTimeout(r, skipped ? 0 : ms));
+      const lines = [
+        ['> INITIALIZING ONION ROUTER ........... ', 'OK', 'text-phosphor'],
+        ['> BUILDING 3-HOP CIRCUIT .............. ', 'OK', 'text-phosphor'],
+        ['> RELAY 4f9c2a9e07b188d1.onion ........ ', 'UNVERIFIED', 'text-crimson'],
+        ['> MOUNTING /restricted_vault/fpk_archive/ ', 'READ-ONLY', 'text-phosphor'],
+        ['> OBSERVER FINGERPRINT ................ ', 'CAPTURED', 'text-crimson'],
+        ['> YOU ARE NOT ALONE IN THIS DIRECTORY.', '', 'text-crimson']
+      ];
+      const finish = () => {
+        if (done) return;
+        done = true;
+        ov.classList.add('boot-fade');
+        setTimeout(() => { ov.classList.add('hidden'); ov.classList.remove('boot-fade'); }, 450);
+        appendSystemLog('BOOT', 'Handshake complete. Session mounted read-only.');
+      };
+      const skip = () => { skipped = true; };
+      ov.addEventListener('click', skip, { once: true });
+      document.addEventListener('keydown', skip, { once: true });
+
+      (async () => {
+        logEl.innerHTML = '';
+        dom.bootBar.style.width = '0%';
+        ov.classList.remove('hidden');
+        for (let i = 0; i < lines.length; i++) {
+          const [text, status, cls] = lines[i];
+          const row = document.createElement('div');
+          logEl.appendChild(row);
+          if (i === 1) sfx.playHandshake();
+          for (let c = 0; c < text.length && !skipped; c += 2) {
+            row.textContent = text.slice(0, c + 2);
+            await sleep(9);
+          }
+          row.textContent = text;
+          if (status) { const s = document.createElement('span'); s.className = cls; s.textContent = `[ ${status} ]`; row.appendChild(s); }
+          sfx.playBootBlip();
+          dom.bootBar.style.width = `${Math.round(((i + 1) / lines.length) * 100)}%`;
+          dom.bootPct.textContent = `${Math.round(((i + 1) / lines.length) * 100)}%`;
+          await sleep(150);
+        }
+        const g = document.createElement('div');
+        g.className = 'text-phosphor boot-glitch mt-3 text-base';
+        g.textContent = '[ ACCESS GRANTED ]';
+        logEl.appendChild(g);
+        sfx.playAccessThud();
+        await sleep(650);
+        finish();
+      })();
+    }
+
     function spawnTouchRipple(x, y) {
       const el = document.createElement('div');
       el.className = 'touch-ripple';
@@ -1594,7 +1941,7 @@
       updateViewportTelemetry();
       window.addEventListener('resize', updateViewportTelemetry);
 
-      // Button state helpers
+      // Button state helpers (each switch paints only itself)
       const paint = (btn, on, onTxt, offTxt) => {
         btn.textContent = on ? onTxt : offTxt;
         btn.classList.toggle('text-phosphor', on);
@@ -1604,42 +1951,38 @@
       const paintAudio = () => paint(dom.btnToggleAudio, sfx.isLive, '[ AUDIO: LIVE ]', '[ AUDIO: MUTED ]');
       const paintDrone = () => paint(dom.btnToggleDrone, sfx.droneActive, '[ DRONE: ON ]', '[ DRONE: OFF ]');
 
-      // Gateway: tap anywhere (or PROCEED) unlocks audio and opens the live channel at once.
-      // The BYPASS button is the only way to enter silently.
+      // Gateway: tap anywhere (or PROCEED) unlocks audio, then the boot intro plays.
+      // BYPASS is the only way in without sound.
       const enterArchive = (silent) => {
         if (dom.gatewayOverlay.classList.contains('hidden')) return;
         dom.gatewayOverlay.classList.add('hidden');
         sfx.enabled = !silent;
         sfx.isLive = !silent;
         paintSfx(); paintAudio();
-        if (silent) {
-          appendSystemLog('AUTH', 'Anonymous observer entered /fpk_archive/ [AUDIO: MUTED]', true);
-          return;
+        if (!silent) {
+          sfx.init();
+          sfx.startHijackedAtmosphere();
+          sfx.playDossierSweep(true);
         }
-        sfx.init();
-        sfx.startHijackedAtmosphere();
-        sfx.playDossierSweep(true);
-        appendSystemLog('AUTH', 'Anonymous observer entered /fpk_archive/ [AUDIO: ON]', true);
+        appendSystemLog('AUTH', `Anonymous observer entered /fpk_archive/ [AUDIO: ${silent ? 'MUTED' : 'ON'}]`, true);
+        runBootIntro();
       };
       dom.gatewayOverlay.addEventListener('click', (e) => enterArchive(!!e.target.closest('#btn-enter-silent')));
 
-      // Header Control Buttons
+      // Header switches: AUDIO (ambient layer), SFX (interaction sounds), DRONE (CRT hum) are independent
       dom.btnToggleAudio.addEventListener('click', () => {
         const live = sfx.toggleLive();
         paintAudio();
-        if (live) sfx.playClickClack();
+        sfx.playClickClack();
         appendSystemLog('AUDIO', live ? 'Remote audio stream enabled.' : 'Remote audio stream muted.');
       });
-
       dom.btnToggleSfx.addEventListener('click', () => {
         sfx.enabled = !sfx.enabled;
         if (sfx.enabled) { sfx.init(); sfx.playClickClack(); } else { sfx.stopTouchDrone(); }
         paintSfx();
       });
-
       dom.btnToggleDrone.addEventListener('click', () => {
         const active = sfx.toggleAmbientDrone();
-        if (active && !sfx.isLive) { sfx.toggleLive(); paintAudio(); }   // drone must be audible when switched on
         paintDrone();
         sfx.playClickClack();
         appendSystemLog('AUDIO', active ? '55Hz/58Hz CRT carrier hum engaged.' : 'CRT carrier hum released.');
@@ -1750,6 +2093,22 @@
 
       window.addEventListener('touchend', handlePressEnd, { passive: true });
       window.addEventListener('touchcancel', handlePressEnd, { passive: true });
+
+      // Aim / select layer: extra sound while pointing at or pressing options
+      let aimEl = null;
+      const AIM_SEL = 'tr[data-idx], th[data-sort], button, select, #search-input';
+      const aimKind = (el) => el.matches('tr[data-idx]') ? 'row' : el.matches('th') ? 'head' : el.matches('select, input') ? 'field' : 'btn';
+      document.addEventListener('pointerover', (e) => {
+        const el = e.target && e.target.closest ? e.target.closest(AIM_SEL) : null;
+        if (el === aimEl) return;
+        aimEl = el;
+        if (!el || !dom.gatewayOverlay.classList.contains('hidden')) return;
+        sfx.playAim(aimKind(el), parseInt(el.getAttribute('data-idx'), 10) || 0);
+      }, { passive: true });
+      document.addEventListener('pointerdown', (e) => {
+        if (e.pointerType === 'touch') return;
+        if (e.target && e.target.closest && e.target.closest(AIM_SEL)) sfx.playAim('lock');
+      }, { passive: true });
 
       // Pause audio when the tab is hidden (saves battery), resume when it returns
       document.addEventListener('visibilitychange', () => {
