@@ -1,0 +1,1706 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
+  <title>INDEX OF /restricted_vault/fpk_archive/</title>
+  <style>
+    /* ==========================================================================
+       ZERO-DEPENDENCY CLASSIC DARKWEB (.ONION) TERMINAL STYLESHEET
+       No external fonts, no CDN scripts, no backdrop-filter, no rAF loops
+       ========================================================================== */
+    :root {
+      --bg-void: #050505;
+      --bg-panel: #0a0c0a;
+      --bg-elevated: #101410;
+      --border: #1d261d;
+      --phosphor: #45c440;
+      --ash: #9ba19b;
+      --dim: #575e57;
+      --crimson: #9e2424;
+      --white: #dfe5df;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      border-radius: 0;
+    }
+
+    html, body {
+      background-color: var(--bg-void);
+      color: var(--ash);
+      font-family: 'Courier New', Consolas, Monaco, monospace;
+      font-size: 13px;
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+      -webkit-tap-highlight-color: rgba(158, 36, 36, 0.25);
+      user-select: none;
+    }
+
+    input, select, .selectable {
+      user-select: text;
+    }
+
+    /* Lightweight Static CRT Scanlines (GPU-friendly fixed gradient) */
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 900;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 2px,
+        rgba(0, 0, 0, 0.36) 3px,
+        rgba(0, 0, 0, 0.36) 4px
+      );
+    }
+
+    /* Screen Touch / Hold Distortion & Reticle */
+    body.intercept-active #shell {
+      transform: translate(0.5px, -0.5px);
+      text-shadow: -0.8px 0 rgba(158, 36, 36, 0.55), 0.8px 0 rgba(69, 196, 64, 0.35);
+    }
+
+    .touch-reticle {
+      position: fixed;
+      width: 24px;
+      height: 24px;
+      pointer-events: none;
+      z-index: 950;
+      transform: translate(-50%, -50%);
+      border: 1px solid var(--crimson);
+      animation: reticlePulse 0.65s ease-out forwards;
+    }
+    .touch-reticle::before,
+    .touch-reticle::after {
+      content: '';
+      position: absolute;
+      background: var(--phosphor);
+    }
+    .touch-reticle::before {
+      top: 10px;
+      left: -4px;
+      width: 30px;
+      height: 1px;
+    }
+    .touch-reticle::after {
+      left: 10px;
+      top: -4px;
+      height: 30px;
+      width: 1px;
+    }
+
+    @keyframes reticlePulse {
+      0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.75); }
+      100% { opacity: 0; transform: translate(-50%, -50%) scale(1.45); }
+    }
+
+    /* Gateway Overlay */
+    .gateway {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      background-color: var(--bg-void);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      cursor: pointer;
+    }
+    .gateway.hidden {
+      display: none;
+    }
+    .gateway-box {
+      width: 100%;
+      max-width: 560px;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      padding: 22px;
+      cursor: default;
+    }
+    .gateway-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 10px;
+      margin-bottom: 16px;
+      font-size: 11px;
+      letter-spacing: 0.06em;
+    }
+    .dot-crimson {
+      display: inline-block;
+      width: 8px;
+      height: 8px;
+      background-color: var(--crimson);
+      margin-right: 6px;
+      animation: blinkSlow 2s infinite;
+    }
+    @keyframes blinkSlow {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.25; }
+    }
+
+    /* Main Shell Layout */
+    #shell {
+      max-width: 1380px;
+      margin: 0 auto;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel {
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+    }
+
+    /* Telemetry Strip */
+    .telemetry-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 7px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      color: var(--dim);
+    }
+
+    .header-main {
+      padding: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .dir-title {
+      font-size: 17px;
+      font-weight: bold;
+      color: var(--phosphor);
+      word-break: break-all;
+      margin: 3px 0;
+    }
+
+    .cursor-blink {
+      animation: cursorFlash 1s step-end infinite;
+    }
+    @keyframes cursorFlash {
+      0%, 49% { opacity: 1; }
+      50%, 100% { opacity: 0; }
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      background-color: var(--bg-void);
+      color: var(--ash);
+      border: 1px solid var(--border);
+      padding: 7px 11px;
+      font-family: inherit;
+      font-size: 11px;
+      cursor: pointer;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      min-height: 34px;
+    }
+    .btn:hover, .btn:active {
+      border-color: var(--phosphor);
+      color: var(--phosphor);
+    }
+    .btn-active-green {
+      border-color: var(--phosphor);
+      color: var(--phosphor);
+      background-color: var(--bg-elevated);
+    }
+    .btn-active-crimson {
+      border-color: var(--crimson);
+      color: var(--crimson);
+      background-color: var(--bg-elevated);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    /* Tabs */
+    .tabs-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      border-top: 1px solid var(--border);
+    }
+    @media (max-width: 640px) {
+      .tabs-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .tab-btn {
+      background-color: var(--bg-void);
+      color: var(--dim);
+      border: none;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      font-family: inherit;
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .tab-btn:first-child {
+      border-right: 1px solid var(--border);
+    }
+    @media (max-width: 640px) {
+      .tab-btn:first-child {
+        border-right: none;
+      }
+    }
+    .tab-btn.active {
+      background-color: var(--bg-elevated);
+      color: var(--phosphor);
+      font-weight: bold;
+    }
+
+    /* Filter & Search Bar */
+    .filter-bar {
+      padding: 10px 12px;
+      display: grid;
+      grid-template-columns: 2fr 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+    @media (max-width: 768px) {
+      .filter-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .input-wrap {
+      display: flex;
+      align-items: center;
+      background-color: var(--bg-void);
+      border: 1px solid var(--border);
+      padding: 0 8px;
+    }
+    .input-wrap:focus-within {
+      border-color: var(--phosphor);
+    }
+    .input-wrap input {
+      width: 100%;
+      background: transparent;
+      border: none;
+      color: var(--white);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 8px 6px;
+      outline: none;
+    }
+
+    select.terminal-select {
+      width: 100%;
+      background-color: var(--bg-void);
+      color: var(--ash);
+      border: 1px solid var(--border);
+      padding: 8px;
+      font-family: inherit;
+      font-size: 12px;
+      outline: none;
+      cursor: pointer;
+    }
+    select.terminal-select:focus {
+      border-color: var(--phosphor);
+    }
+
+    /* Data Table */
+    .table-meta {
+      padding: 6px 12px;
+      background-color: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      color: var(--dim);
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      text-align: left;
+    }
+
+    thead th {
+      background-color: var(--bg-elevated);
+      color: var(--ash);
+      border-bottom: 1px solid var(--border);
+      padding: 9px 10px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    thead th:hover {
+      color: var(--phosphor);
+    }
+
+    tbody tr {
+      border-bottom: 1px solid #131813;
+      cursor: pointer;
+    }
+    tbody tr:hover {
+      background-color: #121712;
+      color: var(--white);
+    }
+    tbody td {
+      padding: 8px 10px;
+      white-space: nowrap;
+    }
+
+    .col-no {
+      color: var(--dim);
+      width: 48px;
+    }
+    tbody tr:hover .col-no {
+      color: var(--phosphor);
+    }
+    .col-name {
+      color: var(--white);
+      font-weight: bold;
+    }
+    .col-id {
+      color: var(--phosphor);
+    }
+
+    .redacted {
+      background-color: #161a16;
+      color: var(--dim);
+      padding: 1px 5px;
+      letter-spacing: 0.06em;
+    }
+
+    /* Bottom Terminal Log */
+    .log-panel {
+      padding: 8px 12px;
+      font-size: 11px;
+    }
+    .log-header {
+      display: flex;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+      margin-bottom: 5px;
+      color: var(--dim);
+    }
+    .log-lines {
+      max-height: 58px;
+      overflow-y: auto;
+      color: var(--dim);
+    }
+
+    /* Subject Dossier Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 980;
+      background-color: rgba(3, 4, 3, 0.92);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .modal-backdrop.hidden {
+      display: none;
+    }
+    .modal-box {
+      width: 100%;
+      max-width: 660px;
+      max-height: 88vh;
+      background-color: var(--bg-panel);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-head {
+      padding: 10px 14px;
+      background-color: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .modal-body {
+      padding: 14px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      font-size: 12px;
+    }
+    .dossier-row {
+      display: grid;
+      grid-template-columns: 185px 1fr;
+      gap: 8px;
+      border-bottom: 1px solid #151a15;
+      padding-bottom: 5px;
+    }
+    @media (max-width: 540px) {
+      .dossier-row {
+        grid-template-columns: 1fr;
+        gap: 2px;
+      }
+    }
+    .dossier-key {
+      color: var(--dim);
+      font-size: 11px;
+    }
+    .dossier-val {
+      color: var(--white);
+      word-break: break-word;
+    }
+    .modal-foot {
+      padding: 10px 14px;
+      background-color: var(--bg-elevated);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Static Lightweight Scanline Overlay -->
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <!-- ========================================================================
+       MINIMALIST DARKWEB GATEWAY SCREEN
+       ======================================================================== -->
+  <div id="gateway" class="gateway">
+    <div class="gateway-box" id="gateway-box">
+      <div class="gateway-top">
+        <span style="color: var(--crimson); font-weight: bold;">
+          <span class="dot-crimson"></span>NODE 7F-09 // RESTRICTED ARCHIVE
+        </span>
+        <span style="color: var(--dim);">CHANNEL: OPEN</span>
+      </div>
+
+      <div style="color: var(--phosphor); font-size: 15px; font-weight: bold; margin-bottom: 10px;">
+        UNINDEXED DIRECTORY // REMOTE SESSION DETECTED
+      </div>
+
+      <p style="color: var(--ash); font-size: 12px; border-left: 2px solid var(--crimson); padding-left: 10px; margin-bottom: 16px;">
+        Anda mengakses direktori terbatas <strong style="color: var(--white);">/restricted_vault/fpk_archive/</strong>.
+        Saluran audio dan telemetri sentuhan layar akan diaktifkan secara otomatis saat sesi dibuka.
+      </p>
+
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-top: 1px solid var(--border); padding-top: 12px;">
+        <span style="font-size: 11px; color: var(--dim);">VOLUMES: 02 // RECORDS: 96</span>
+        <button id="btn-enter" type="button" class="btn btn-active-green">
+          [ ENTER ARCHIVE ]
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       MAIN TERMINAL SHELL
+       ======================================================================== -->
+  <div id="shell">
+
+    <!-- HEADER PANEL -->
+    <header class="panel">
+      <div class="telemetry-bar">
+        <div>
+          <span class="dot-crimson"></span>
+          <span>RELAY: <strong style="color: var(--phosphor);">7f09a4e1c82b019d.onion</strong></span>
+          <span id="intercept-banner" style="margin-left: 10px; color: var(--dim);">[ CHANNEL: LISTENING ]</span>
+        </div>
+        <div>
+          <span id="pointer-readout">POS: 000,000</span>
+          <span style="margin-left: 10px; color: var(--crimson);">STATUS: OBSERVED</span>
+        </div>
+      </div>
+
+      <div class="header-main">
+        <div>
+          <div style="font-size: 11px; color: var(--dim);">PARENT_DIR: /var/spool/onion/vault/</div>
+          <h1 class="dir-title">INDEX OF /restricted_vault/fpk_archive/<span class="cursor-blink">_</span></h1>
+          <div style="font-size: 11px; color: var(--dim);">
+            DAEMON: Apache/1.3.27 (Unix) // UTC: <span id="utc-clock" style="color: var(--ash);">--:--:--</span>
+          </div>
+        </div>
+
+        <div class="controls-row">
+          <button id="btn-audio" type="button" class="btn btn-active-green">[ AUDIO: LIVE ]</button>
+          <button id="btn-mask" type="button" class="btn">[ MASK SENSITIVE: OFF ]</button>
+          <button id="btn-export" type="button" class="btn">[ EXPORT .CSV ]</button>
+        </div>
+      </div>
+
+      <nav class="tabs-grid" aria-label="Archive Volumes">
+        <button id="tab-students" type="button" class="tab-btn active">
+          <span>[ 01 // PSIKOLOGI_KELAS_C (43) ]</span>
+          <span id="tab-students-tag" style="font-size: 10px; color: var(--crimson);">[MOUNTED]</span>
+        </button>
+        <button id="tab-staff" type="button" class="tab-btn">
+          <span>[ 02 // PEGAWAI_FPK_OKT25 (53) ]</span>
+          <span id="tab-staff-tag" style="font-size: 10px; color: var(--dim);">[STANDBY]</span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- QUERY & FILTER BAR -->
+    <section class="panel filter-bar">
+      <div class="input-wrap">
+        <span style="color: var(--phosphor); font-weight: bold;">&gt;</span>
+        <input id="search-input" type="text" autocomplete="off" spellcheck="false" placeholder="QUERY_ENTITY (NAMA, NIM, NIP, JABATAN, PRODI)..." />
+        <button id="btn-clear" type="button" style="display:none; background:none; border:none; color:var(--crimson); font-family:inherit; font-size:11px; cursor:pointer;">[X]</button>
+      </div>
+
+      <div>
+        <select id="category-filter" class="terminal-select" aria-label="Category Filter">
+          <option value="ALL">FILTER: ALL</option>
+        </select>
+      </div>
+
+      <div style="font-size: 11px; color: var(--dim); text-align: right; white-space: nowrap;">
+        MATCHED: <strong id="match-count" style="color: var(--phosphor);">43 / 43</strong>
+      </div>
+    </section>
+
+    <!-- DATA TABLE -->
+    <main class="panel">
+      <div class="table-meta">
+        <span id="file-meta">VOLUME: Salinan_Data_Absen_Kelas_C_Psikologi.dat // INDEX_INTEGRITY: OK</span>
+        <span>[ TAP / CLICK ROW FOR DOSSIER ]</span>
+      </div>
+
+      <div class="table-scroll">
+        <table>
+          <thead id="table-head"></thead>
+          <tbody id="table-body"></tbody>
+        </table>
+        <div id="empty-msg" style="display:none; padding: 32px 12px; text-align: center; color: var(--crimson);">
+          [ ERR_NO_ENTITY_FOUND ] — Tidak ada data yang cocok dengan kueri pencarian.
+        </div>
+      </div>
+    </main>
+
+    <!-- PASSIVE SYSTEM STREAM LOG -->
+    <footer class="panel log-panel">
+      <div class="log-header">
+        <span>STREAM_LOG // /var/log/tty_intercept.log</span>
+        <span style="color: var(--crimson);">[ LIVE ]</span>
+      </div>
+      <div id="log-feed" class="log-lines">
+        <div><span style="color: var(--phosphor);">[SYS]</span> Mounted 2 archive volumes (96 total records). Zero-storage mode active.</div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ========================================================================
+       SUBJECT DOSSIER MODAL
+       ======================================================================== -->
+  <div id="dossier-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div class="modal-head">
+        <span id="dossier-title" style="color: var(--phosphor); font-weight: bold; font-size: 12px;">
+          SUBJECT_DOSSIER // #00
+        </span>
+        <button id="btn-close-modal" type="button" class="btn" style="padding: 4px 8px; min-height: 26px;">
+          [ CLOSE ]
+        </button>
+      </div>
+
+      <div id="dossier-body" class="modal-body selectable"></div>
+
+      <div id="copy-notice" style="display:none; padding: 5px 14px; background: var(--bg-void); border-top: 1px solid var(--border); color: var(--phosphor); font-size: 11px;">
+        [OK] Dossier disalin ke clipboard.
+      </div>
+
+      <div class="modal-foot">
+        <div style="display: flex; gap: 6px;">
+          <button id="btn-prev" type="button" class="btn">[ &lt; PREV ]</button>
+          <button id="btn-next" type="button" class="btn">[ NEXT &gt; ]</button>
+        </div>
+        <button id="btn-copy" type="button" class="btn btn-active-green">[ COPY DOSSIER ]</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================
+       EMBEDDED DATASETS & LIGHTWEIGHT ENGINE
+       ======================================================================== -->
+  <script>
+    // 1. DATASET 1: PSIKOLOGI_KELAS_C (43 Records — No. 5 removed, original `no` preserved: 1..4, 6..44)
+    const PSIKOLOGI_KELAS_C = [
+      { no: 1, nama: "ALLISYA ANNADIA SALSABILA", jalur: "MANDIRI PRESTASI", noDaftar: "724110154", nim: "24070160089", telp: "082220836803" },
+      { no: 2, nama: "MUHAMMAD NASYITH `ULYA", jalur: "SNBT", noDaftar: "243550080132", nim: "24070160090", telp: "085141578143" },
+      { no: 3, nama: "AQILA MANZILI RAHMA", jalur: "MANDIRI PRESTASI", noDaftar: "724110413", nim: "24070160091", telp: "089626371600" },
+      { no: 4, nama: "REVALINA MARITZA VIRDA", jalur: "SNBT", noDaftar: "243560100165", nim: "24070160092", telp: "081394646493" },
+      { no: 6, nama: "DWI AYU LESTARI", jalur: "MANDIRI PRESTASI", noDaftar: "724110100", nim: "24070160094", telp: "082116204752" },
+      { no: 7, nama: "NAVA' KISTHIYA FAROHA", jalur: "MANDIRI PRESTASI", noDaftar: "724110405", nim: "24070160095", telp: "0882008223660" },
+      { no: 8, nama: "MOHAMMAD DZUL FAHMI AL GHOZALI", jalur: "MANDIRI PRESTASI (JALUR KERJASAMA)", noDaftar: "724110112", nim: "24070160096", telp: "0816219955" },
+      { no: 9, nama: "AXVIALLY SYAEFI VITIAFFI PAMORI AMANAH DIEN SAHL", jalur: "SNBT", noDaftar: "243550081157", nim: "24070160097", telp: "0895368394449" },
+      { no: 10, nama: "RIZMA FAUZIA RAHMANINGTYAS", jalur: "SNBT", noDaftar: "243810030215", nim: "24070160098", telp: "085715522354" },
+      { no: 11, nama: "AZZAHRA MAULIDA AZIZY", jalur: "SNBT", noDaftar: "243560020694", nim: "24070160099", telp: "0882003348758" },
+      { no: 12, nama: "BRILLIANT SALMA ANINDHITA", jalur: "MANDIRI PRESTASI", noDaftar: "724110277", nim: "24070160100", telp: "085867110893" },
+      { no: 13, nama: "MUHAMMAD WILDAN QODAMA", jalur: "MANDIRI PRESTASI", noDaftar: "724110402", nim: "24070160101", telp: "089525627114" },
+      { no: 14, nama: "NURUL LAILIN NAHAR", jalur: "MANDIRI PRESTASI", noDaftar: "724110381", nim: "24070160102", telp: "0895328640080" },
+      { no: 15, nama: "FAYZA RAHMA KAMILA", jalur: "MANDIRI PRESTASI", noDaftar: "724110093", nim: "24070160103", telp: "081233894946" },
+      { no: 16, nama: "SITI MUTMAINAH", jalur: "MANDIRI PRESTASI", noDaftar: "724110143", nim: "24070160104", telp: "081232765189" },
+      { no: 17, nama: "MARSA RIFQAH", jalur: "MANDIRI PRESTASI", noDaftar: "724110082", nim: "24070160105", telp: "089620290901" },
+      { no: 18, nama: "RAJWA RIFQAH", jalur: "MANDIRI PRESTASI", noDaftar: "724110017", nim: "24070160106", telp: "089620290703" },
+      { no: 19, nama: "EKA AMILIA", jalur: "MANDIRI PRESTASI", noDaftar: "724110285", nim: "24070160107", telp: "085701731502" },
+      { no: 20, nama: "SEALVYA SALWA ARNANDA", jalur: "MANDIRI TES", noDaftar: "624110271", nim: "24070160108", telp: "085888175324" },
+      { no: 21, nama: "SINDI AULIA KUSUMA WARDANI", jalur: "MANDIRI TES", noDaftar: "624110444", nim: "24070160109", telp: "085876973533" },
+      { no: 22, nama: "BILQIS OKTASYAQI BRAMASTI", jalur: "MANDIRI TES", noDaftar: "624110250", nim: "24070160110", telp: "088239493745" },
+      { no: 23, nama: "SYAHRIEL HUDA MUBAROK", jalur: "SNBT", noDaftar: "243720070901", nim: "24070160111", telp: "08886580609" },
+      { no: 24, nama: "NAILA KHALIDA ZIYA AL-MUTHI’", jalur: "MANDIRI TES", noDaftar: "624110222", nim: "24070160112", telp: "08817698723" },
+      { no: 25, nama: "KHANSA ZAKYA NASYWATSANI", jalur: "MANDIRI TES", noDaftar: "624110748", nim: "24070160113", telp: "0895341992985" },
+      { no: 26, nama: "LAILATUL ZULFA AMALIA", jalur: "MANDIRI TES", noDaftar: "624110333", nim: "24070160114", telp: "085713968453" },
+      { no: 27, nama: "ARTIKA CITRA LESTARI", jalur: "MANDIRI TES", noDaftar: "624110273", nim: "24070160115", telp: "085641016545" },
+      { no: 28, nama: "SABRINA MAULIDA ZAHRA", jalur: "MANDIRI TES", noDaftar: "624110162", nim: "24070160116", telp: "082118856675" },
+      { no: 29, nama: "SHAFIRA AZ-ZAHRA CHAIRUDIN", jalur: "MANDIRI TES", noDaftar: "624110679", nim: "24070160117", telp: "081310375265" },
+      { no: 30, nama: "KHOIRI UMAR SYIHAB", jalur: "MANDIRI TES", noDaftar: "624110528", nim: "24070160118", telp: "0895366764187" },
+      { no: 31, nama: "AHMAD LIWAUDDARAJAT", jalur: "MANDIRI TES", noDaftar: "624110207", nim: "24070160119", telp: "085852741863" },
+      { no: 32, nama: "KISWIN DWI PURWANINGSIH", jalur: "MANDIRI TES", noDaftar: "624110595", nim: "24070160120", telp: "087804842332" },
+      { no: 33, nama: "EKTA BAROKAWATI", jalur: "MANDIRI PRESTASI", noDaftar: "724110381", nim: "24070160121", telp: "085669930153" },
+      { no: 34, nama: "REVALD BINTANG FIRDAUS", jalur: "MANDIRI TES", noDaftar: "624110865", nim: "24070160122", telp: "081394646493" },
+      { no: 35, nama: "LUTFIAH NUR ISTIQOMAH", jalur: "SNBP", noDaftar: "424708909", nim: "24070160123", telp: "087777518650" },
+      { no: 36, nama: "AZZAHRA PURNANINDYA MARDANI PUTRI", jalur: "MANDIRI TES", noDaftar: "624110271", nim: "24070160124", telp: "088229669905" },
+      { no: 37, nama: "HAFIIDH NAUFAL", jalur: "MANDIRI TES", noDaftar: "624110222", nim: "24070160125", telp: "087832814359" },
+      { no: 38, nama: "RANIA SALMA KARAMY", jalur: "MANDIRI TES", noDaftar: "624110079", nim: "24070160126", telp: "082229776089" },
+      { no: 39, nama: "NABILA NUR AIDA", jalur: "MANDIRI TES", noDaftar: "624110544", nim: "24070160127", telp: "082129704223" },
+      { no: 40, nama: "AYU ARINTASARI", jalur: "MANDIRI TES", noDaftar: "624110250", nim: "24070160128", telp: "085642630768" },
+      { no: 41, nama: "Fanina Zufitasari", jalur: "MANDIRI TES", noDaftar: "624110665", nim: "24070160129", telp: "0895636972489" },
+      { no: 42, nama: "VERA AMANDA PUTRI", jalur: "MANDIRI TES", noDaftar: "624110150", nim: "24070160130", telp: "081290723987" },
+      { no: 43, nama: "SITI NUR LAILATUL QODRIYAH", jalur: "MANDIRI TES", noDaftar: "624110565", nim: "24070160131", telp: "085602474541" },
+      { no: 44, nama: "TIARA HELDA MAHARANI", jalur: "MANDIRI TES", noDaftar: "624110561", nim: "24070160132", telp: "083131005982" }
+    ];
+
+    // 2. DATASET 2: PEGAWAI_FPK_OKT25 (All 53 Records)
+    const PEGAWAI_FPK_OKT25 = [
+      { no: 1, nip: "199301192022031002", idAbsen: "20256", nidn: "2019019302", nama: "Abdullah Azzam Al Afghani, S.Psi., M.A.", ttl: "Sragen, 19/01/1993", masaKerja: "4 Tahun,  0 Bulan, 9 Hari", gol: "Penata Muda Tk.I (III/b)", jabatan: "Calon Asisten Ahli", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "Psikologi", bidang: "Psikometri", tugasTambahan: "Staf Ahli", pendidikan: "S.2 - Universitas Gadjah Mada (Psikologi / Psikologi, 2020)", jenis: "DOSEN", status: "PNS", jk: "L", usia: "-", pensiun: "-" },
+      { no: 2, nip: "197501182007011027", idAbsen: "52046", nidn: "-", nama: "Agus Hadi Sonhaji, SE", ttl: "Semarang, 18/01/1975", masaKerja: "19 Tahun,  0 Bulan, 11 Hari", gol: "Penata Tk.I (III/d)", jabatan: "Analis Pelaksanaan Akademik dan Kemahasiswaan", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "-", bidang: "-", tugasTambahan: "Penanggungjawab Bidang Akademik", pendidikan: "S.1 - STIE AKI Semarang (Ekonomi Manajemen, 2003)", jenis: "TENDIK", status: "PNS", jk: "L", usia: "-", pensiun: "-" },
+      { no: 3, nip: "199211172025211070", idAbsen: "81123", nidn: "-", nama: "Ahmad Ma'ruf, SH.", ttl: "Semarang, 17/11/1992", masaKerja: "8 Tahun,  0 Bulan, 4 Hari", gol: "-", jabatan: "Pengadministrasi Umum", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "-", bidang: "-", tugasTambahan: "-", pendidikan: "S.1 - UIN Walisongo Semarang (Muamalah, 2020)", jenis: "TENDIK", status: "NON PNS - TIDAK TETAP", jk: "L", usia: "-", pensiun: "-" },
+      { no: 4, nip: "199110262022032001", idAbsen: "20257", nidn: "2026109104", nama: "Aldila Dyas Nurfitri, S.Psi., M.Si.", ttl: "Semarang, 26/10/1991", masaKerja: "4 Tahun,  0 Bulan, 9 Hari", gol: "Penata Muda Tk.I (III/b)", jabatan: "Asisten Ahli", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "Psikologi", bidang: "Psikologi Sosial", tugasTambahan: "-", pendidikan: "S.2 - Unika Soegijapranata (Sains Psikologi, 2018)", jenis: "DOSEN", status: "PNS", jk: "P", usia: "-", pensiun: "-" },
+      { no: 5, nip: "200109272025052009", idAbsen: "-", nidn: "-", nama: "Alfiyah Erawati, S.Pd.", ttl: "Kab. Magelang, 27/09/2001", masaKerja: "1 Tahun,  0 Bulan, 7 Hari", gol: "Penata Muda (III/a)", jabatan: "Pranata Laboratorium Pendidikan Ahli Pertama", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "-", bidang: "-", tugasTambahan: "-", pendidikan: "S.1 - Universitas Tidar (Pendidikan Biologi, 2023)", jenis: "TENDIK", status: "CPNS", jk: "P", usia: "-", pensiun: "-" },
+      { no: 6, nip: "198903232019031012", idAbsen: "81045", nidn: "2023038901", nama: "Angga Hardiansyah, M. Si.", ttl: "Rembang, 23/03/1989", masaKerja: "7 Tahun,  0 Bulan, 9 Hari", gol: "Penata (III/c)", jabatan: "Lektor", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "Gizi", bidang: "Gizi Masyarakat", tugasTambahan: "Kajur Gizi", pendidikan: "S.2 - Institut Pertanian Bogor (Ilmu Gizi Masyarakat, 2015)", jenis: "DOSEN", status: "PNS", jk: "L", usia: "-", pensiun: "-" },
+      { no: 7, nip: "199807202025052007", idAbsen: "-", nidn: "-", nama: "Annisatul Hakimah, M.Biomed.", ttl: "Situbondo, 20/07/1998", masaKerja: "1 Tahun,  0 Bulan, 7 Hari", gol: "Penata Muda Tk.I (III/b)", jabatan: "Calon Asisten Ahli", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "-", bidang: "-", tugasTambahan: "-", pendidikan: "S.2 - Universitas Brawijaya (Ilmu Biomedik, 2023)", jenis: "DOSEN", status: "CPNS", jk: "P", usia: "-", pensiun: "-" },
+      { no: 8, nip: "197304271996031001", idAbsen: "11016", nidn: "2027047301", nama: "Prof. Dr. Baidi Bukhori, S.Ag.,M.Si", ttl: "Blora, 27/04/1973", masaKerja: "30 Tahun,  0 Bulan, 9 Hari", gol: "Pembina Utama Madya (IV/d)", jabatan: "Guru Besar", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "Psikologi", bidang: "Ilmu Psikologi", tugasTambahan: "Dekan", pendidikan: "S.3 - Universitas Gadjah Mada (Ilmu Psikologi, 2013)", jenis: "DOSEN", status: "PNS", jk: "L", usia: "-", pensiun: "-" },
+      { no: 9, nip: "198605232018012002", idAbsen: "81046", nidn: "2023058601", nama: "Dewi Khurun Aini, M.A.", ttl: "Kediri, 23/05/1986", masaKerja: "8 Tahun,  0 Bulan, 11 Hari", gol: "Penata (III/c)", jabatan: "Lektor", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "Psikologi", bidang: "Psikologi", tugasTambahan: "Kajur Psikologi", pendidikan: "S.2 - Universitas Gadjah Mada (Psikologi, 2015)", jenis: "DOSEN", status: "PNS", jk: "P", usia: "-", pensiun: "-" },
+      { no: 10, nip: "199809052025052009", idAbsen: "-", nidn: "-", nama: "Diani Fadmi Putri, M.K.M.", ttl: "Kab. Gunungkidul, 05/09/1998", masaKerja: "1 Tahun,  0 Bulan, 7 Hari", gol: "Penata Muda Tk.I (III/b)", jabatan: "Calon Asisten Ahli", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "-", bidang: "-", tugasTambahan: "-", pendidikan: "S.2 - Universitas Sebelas Maret (Kesehatan Masyarakat Peminatan Epidemiologi, 2024)", jenis: "DOSEN", status: "CPNS", jk: "P", usia: "27 Tahun,  8 Bulan, 3 Hari", pensiun: "2063-06-01" },
+      { no: 11, nip: "198408292011012005", idAbsen: "32027", nidn: "2029088401", nama: "Dr. Dina Sugiyanti, M.Si", ttl: "Kediri, 29/08/1984", masaKerja: "15 Tahun,  0 Bulan, 11 Hari", gol: "Penata Tk.I (III/d)", jabatan: "Lektor", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "Gizi", bidang: "Kimia Biokimia", tugasTambahan: "Wakil Dekan Bidang Administrasi Umum, Perencanaan dan Keuangan", pendidikan: "S.3 - Universitas Gadjah Mada (Ilmu Pangan, 2019)", jenis: "DOSEN", status: "PNS", jk: "P", usia: "-", pensiun: "-" },
+      { no: 12, nip: "198610062023212039", idAbsen: "81048", nidn: "2006108602", nama: "Dwi Hartanti, S.Gz., M. Gizi.", ttl: "Semarang, 6/10/1986", masaKerja: "10 Tahun,  0 Bulan, 4 Hari", gol: "X", jabatan: "Asisten Ahli", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "Ilmu Gizi", bidang: "Ilmu Gizi", tugasTambahan: "Kepala Laboratorium", pendidikan: "S.2 - Universitas Diponegoro (Magister Ilmu Gizi, 2014)", jenis: "DOSEN", status: "PPPK", jk: "P", usia: "39 Tahun,  7 Bulan, 2 Hari", pensiun: "-" },
+      { no: 13, nip: "199105012025052003", idAbsen: "-", nidn: "-", nama: "Ela Salasifah, M.Kes.", ttl: "Kab. Pemalang, 01/05/1991", masaKerja: "1 Tahun,  0 Bulan, 7 Hari", gol: "Penata Muda Tk.I (III/b)", jabatan: "Calon Asisten Ahli", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "-", bidang: "-", tugasTambahan: "-", pendidikan: "S.2 - Universitas Negeri Semarang (Kesehatan Masyarakat, 2022)", jenis: "DOSEN", status: "CPNS", jk: "P", usia: "35 Tahun,  0 Bulan, 7 Hari", pensiun: "2056-02-01" },
+      { no: 14, nip: "199605182025052007", idAbsen: "-", nidn: "-", nama: "Fanny Kartika Fajriyani, M.K.M.", ttl: "Semarang, 18/05/1996", masaKerja: "1 Tahun,  0 Bulan, 7 Hari", gol: "Penata Muda Tk.I (III/b)", jabatan: "Calon Asisten Ahli", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "-", bidang: "-", tugasTambahan: "-", pendidikan: "S.2 - Universitas Sebelas Maret (Kesehatan Masyarakat, 2020)", jenis: "DOSEN", status: "CPNS", jk: "P", usia: "-", pensiun: "-" },
+      { no: 15, nip: "198702232023211014", idAbsen: "53008", nidn: "-", nama: "Farid Ma'ruf, S. Pd.", ttl: "Temanggung, 23/2/1987", masaKerja: "16 Tahun,  0 Bulan, 5 Hari", gol: "IX", jabatan: "Perencana Ahli Pertama", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "-", bidang: "-", tugasTambahan: "-", pendidikan: "S.1 - IAIN Walisongo Semarang (Pend. Bahasa Inggris, 2012)", jenis: "TENDIK", status: "PPPK", jk: "L", usia: "-", pensiun: "-" },
+      { no: 16, nip: "199002082019032008", idAbsen: "81049", nidn: "2008029001", nama: "Farohatus Sholichah, M.Gizi.", ttl: "Kudus, 08/02/1990", masaKerja: "7 Tahun,  0 Bulan, 9 Hari", gol: "Penata (III/c)", jabatan: "Lektor", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "Gizi", bidang: "Gizi Masyarakat", tugasTambahan: "Sekjur Gizi", pendidikan: "S.2 - Universitas Diponegoro (Ilmu Gizi Masyarakat, 2015)", jenis: "DOSEN", status: "PNS", jk: "P", usia: "35 Tahun,  5 Bulan, 10 Hari", pensiun: "2055-09-01" },
+      { no: 17, nip: "199404072020122002", idAbsen: "20014", nidn: "2007049403", nama: "Fatimah Azzahra Mutmainah, M.Pd.", ttl: "Bima, 07/04/1994", masaKerja: "6 Tahun,  0 Bulan, 0 Hari", gol: "Penata Muda Tk.I (III/b)", jabatan: "Asisten Ahli", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "Gizi", bidang: "Bahasa Arab", tugasTambahan: "Staf Ahli", pendidikan: "S.2 - Universitas Islam Negeri Sunan Kalijaga (Pendidikan Bahasa Arab, 2018)", jenis: "DOSEN", status: "PNS", jk: "P", usia: "31 Tahun,  6 Bulan, 8 Hari", pensiun: "2059-08-01" },
+      { no: 18, nip: "199107222025212053", idAbsen: "81081", nidn: "-", nama: "Fatimatuz Zahroh, S.Pd.", ttl: "Pati, 22/7/1991", masaKerja: "4 Tahun,  0 Bulan, 11 Hari", gol: "IX", jabatan: "Asisten Laboran", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "-", bidang: "-", tugasTambahan: "-", pendidikan: "S.1 - IAIN Walisongo Semarang (Tadris Biologi, 2014)", jenis: "TENDIK", status: "NON PNS - TIDAK TETAP", jk: "P", usia: "-", pensiun: "-" },
+      { no: 19, nip: "196907252005012002", idAbsen: "41055", nidn: "2025076901", nama: "Fitriyati, S.Psi., M.Si.", ttl: "Pekalongan, 25/07/1969", masaKerja: "21 Tahun,  0 Bulan, 11 Hari", gol: "Penata Tk.I (III/d)", jabatan: "Lektor", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "Psikologi", bidang: "Psikologi Klinik", tugasTambahan: "-", pendidikan: "S.2 - Universitas Gadjah Mada (Psikologi, 2004)", jenis: "DOSEN", status: "PNS", jk: "P", usia: "-", pensiun: "-" },
+      { no: 20, nip: "197910072015032001", idAbsen: "33100", nidn: "-", nama: "Henik Nurul Aini, M.M.", ttl: "Grobogan, 07/10/1979", masaKerja: "11 Tahun,  0 Bulan, 9 Hari", gol: "Penata (III/c)", jabatan: "Bendahara", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "-", bidang: "-", tugasTambahan: "Bendahara Pengeluaran Pembantu", pendidikan: "S.2 - UNIVERSITAS 17 AGUSTUS 1945 SEMARANG (Manajemen, 2020)", jenis: "TENDIK", status: "PNS", jk: "P", usia: "46 Tahun,  6 Bulan, 2 Hari", pensiun: "2037-08-01" },
+      { no: 21, nip: "199204202022032001", idAbsen: "20258", nidn: "2020049205", nama: "Irma Masfia, S.Psi.I, M.Si.", ttl: "Semarang, 20/04/1992", masaKerja: "4 Tahun,  0 Bulan, 9 Hari", gol: "Penata Muda Tk.I (III/b)", jabatan: "Calon Asisten Ahli", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "Psikologi", bidang: "Psikologi Perkembangan", tugasTambahan: "-", pendidikan: "S.2 - Unika Soegijapranata (Sains Psikologi, 2018)", jenis: "DOSEN", status: "PNS", jk: "P", usia: "-", pensiun: "-" },
+      { no: 22, nip: "199512292025052003", idAbsen: "-", nidn: "-", nama: "Khafsah Sangadah, M.Biomed.", ttl: "Kebumen, 29/12/1995", masaKerja: "1 Tahun,  0 Bulan, 7 Hari", gol: "Penata Muda Tk.I (III/b)", jabatan: "Calon Asisten Ahli", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "-", bidang: "-", tugasTambahan: "-", pendidikan: "S.2 - Universitas Indonesia (Ilmu Biomedik, 2023)", jenis: "DOSEN", status: "CPNS", jk: "P", usia: "-", pensiun: "-" },
+      { no: 23, nip: "199201012019032036", idAbsen: "19092", nidn: "2001019202", nama: "Khairani Zikrinawati, M.A.", ttl: "Magelang, 01/01/1992", masaKerja: "7 Tahun,  0 Bulan, 9 Hari", gol: "Penata (III/c)", jabatan: "Lektor", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "Psikologi", bidang: "Psikologi", tugasTambahan: "-", pendidikan: "S.2 - Universitas Gadjah Mada (Psikologi, 2018)", jenis: "DOSEN", status: "PNS", jk: "P", usia: "34 Tahun,  0 Bulan, 11 Hari", pensiun: "2057-02-01" },
+      { no: 24, nip: "196910241990031004", idAbsen: "12003", nidn: "-", nama: "Kudrat, SE", ttl: "Banyumas, 24/10/1969", masaKerja: "36 Tahun,  0 Bulan, 9 Hari", gol: "Penata Tk.I (III/d)", jabatan: "Arsiparis Ahli Muda", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "-", bidang: "-", tugasTambahan: "Penanggungjawab Bidang Umum", pendidikan: "S.1 - STIE Pelita Nusantara (Manajemen, 2014)", jenis: "TENDIK", status: "PNS", jk: "L", usia: "-", pensiun: "-" },
+      { no: 25, nip: "199308252025052002", idAbsen: "-", nidn: "-", nama: "Kusnia Wati Rahayu, M.P.H.", ttl: "Kota Jakarta, 25/08/1993", masaKerja: "1 Tahun,  0 Bulan, 7 Hari", gol: "Penata Muda Tk.I (III/b)", jabatan: "Calon Asisten Ahli", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "-", bidang: "-", tugasTambahan: "-", pendidikan: "S.2 - Universitas Gadjah Mada (Ilmu Kesehatan Masyarakat, 2019)", jenis: "DOSEN", status: "CPNS", jk: "P", usia: "-", pensiun: "-" },
+      { no: 26, nip: "198805032023212036", idAbsen: "81050", nidn: "2003058802", nama: "Lainatul Mudzkiyyah, S. Psi., M.Psi., Psikolog", ttl: "Pati, 3/5/1988", masaKerja: "10 Tahun,  0 Bulan, 4 Hari", gol: "X", jabatan: "Asisten Ahli", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "Psikologi", bidang: "Psikologi", tugasTambahan: "-", pendidikan: "S.2 - Universitas Islam Indonesia (Psikologi Profesi, 2015)", jenis: "DOSEN", status: "PPPK", jk: "P", usia: "37 Tahun,  10 Bulan, 7 Hari", pensiun: "-" },
+      { no: 27, nip: "198512022019032010", idAbsen: "81051", nidn: "2002128502", nama: "Lucky Ade Sessiani, M.Psi.", ttl: "Semarang, 02/12/1985", masaKerja: "7 Tahun,  0 Bulan, 9 Hari", gol: "Penata (III/c)", jabatan: "Lektor", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "Psikologi", bidang: "Psikologi Klinis Anak", tugasTambahan: "Sekjur Psikologi", pendidikan: "S.2 - Universitas Gadjah Mada (Profesi Psikologi, 2011)", jenis: "DOSEN", status: "PNS", jk: "P", usia: "40 Tahun,  11 Bulan, 0 Hari", pensiun: "2050-03-01" },
+      { no: 28, nip: "199405162025052002", idAbsen: "-", nidn: "-", nama: "Merissa Pramudita, S.Tr.Keb., M.Kes.", ttl: "Bondowoso, 16/05/1994", masaKerja: "1 Tahun,  0 Bulan, 7 Hari", gol: "Penata Muda Tk.I (III/b)", jabatan: "Calon Asisten Ahli", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "-", bidang: "-", tugasTambahan: "-", pendidikan: "S.2 - Universitas Jember (Ilmu Kesehatan Masyarakat, 2022)", jenis: "DOSEN", status: "CPNS", jk: "P", usia: "-", pensiun: "-" },
+      { no: 29, nip: "197105282007011022", idAbsen: "3115", nidn: "-", nama: "Munjaeni", ttl: "Sukabumi, 28/05/1971", masaKerja: "19 Tahun,  0 Bulan, 11 Hari", gol: "Pengatur Muda (II/a)", jabatan: "Pramu Kebersihan", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "-", bidang: "-", tugasTambahan: "-", pendidikan: "SLTA - SMA Muhamadiyah (Ilmu Sosial, 1990)", jenis: "TENDIK", status: "PNS", jk: "L", usia: "-", pensiun: "-" },
+      { no: 30, nip: "199303232025052005", idAbsen: "-", nidn: "-", nama: "Nadia Rosliani, S.Psi., M.Psi., Psikolog.", ttl: "Semarang, 23/03/1993", masaKerja: "1 Tahun,  0 Bulan, 7 Hari", gol: "Penata Muda Tk.I (III/b)", jabatan: "Calon Asisten Ahli", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "-", bidang: "-", tugasTambahan: "-", pendidikan: "S.2 - Universitas Islam Indonesia (Psikologi, 2021)", jenis: "DOSEN", status: "CPNS", jk: "P", usia: "-", pensiun: "-" },
+      { no: 31, nip: "197806112008012016", idAbsen: "11044", nidn: "2011067801", nama: "Nadiatus Salama, M.Si., Ph.D.", ttl: "Semarang, 11/06/1978", masaKerja: "18 Tahun,  0 Bulan, 11 Hari", gol: "Pembina (IV/a)", jabatan: "Lektor Kepala", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "Psikologi", bidang: "Psikologi", tugasTambahan: "Wakil Dekan Bidang Akademik dan Kelembagaan", pendidikan: "S.3 - Universitas Hiroshima Jepang (Psikologi, 2021)", jenis: "DOSEN", status: "PNS", jk: "P", usia: "47 Tahun,  2 Bulan, 6 Hari", pensiun: "2043-12-01" },
+      { no: 32, nip: "199201172019032019", idAbsen: "19139", nidn: "2017019204", nama: "Nadya Ariyani Hasanah NuriyyatiningrumM, Psi.", ttl: "Pati, 17/01/1992", masaKerja: "7 Tahun,  0 Bulan, 9 Hari", gol: "Penata (III/c)", jabatan: "Lektor", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "Psikologi", bidang: "Psikologi Klinis Dewasa", tugasTambahan: "-", pendidikan: "S.2 - Universitas Padjadjaran (Profesi Psikologi, 2018)", jenis: "DOSEN", status: "PNS", jk: "P", usia: "-", pensiun: "-" },
+      { no: 33, nip: "198002202023212016", idAbsen: "81052", nidn: "2020028001", nama: "Nikmah Rochmawati, M.Si.", ttl: "Kudus, 20/2/1980", masaKerja: "10 Tahun,  0 Bulan, 4 Hari", gol: "X", jabatan: "Asisten Ahli", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "Psikologi", bidang: "Psikologi", tugasTambahan: "-", pendidikan: "S.2 - Universitas Gadjah Mada (Psikologi, 2007)", jenis: "DOSEN", status: "PPPK", jk: "P", usia: "-", pensiun: "-" },
+      { no: 34, nip: "197711252009122001", idAbsen: "31099", nidn: "2025117701", nama: "Nur Hayati, S.Pd, M.Si", ttl: "Semarang, 25/11/1977", masaKerja: "17 Tahun,  0 Bulan, 0 Hari", gol: "Penata Tk.I (III/d)", jabatan: "Lektor", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "Gizi", bidang: "Biosistematika Tumbuhan", tugasTambahan: "-", pendidikan: "S.2 - Universitas Gadjah Mada (Biologi, 2008)", jenis: "DOSEN", status: "PNS", jk: "P", usia: "-", pensiun: "-" },
+      { no: 35, nip: "197203172007011030", idAbsen: "52084", nidn: "-", nama: "Nurfatoni, SE.", ttl: "Kendal, 17/03/1972", masaKerja: "19 Tahun,  0 Bulan, 11 Hari", gol: "Penata Muda (III/a)", jabatan: "Pengelola Barang Milik Negara", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "-", bidang: "-", tugasTambahan: "-", pendidikan: "S.1 - STIE Semarang (Ekonomi/Manajemen, 2017)", jenis: "TENDIK", status: "PNS", jk: "L", usia: "-", pensiun: "-" },
+      { no: 36, nip: "197505082005012001", idAbsen: "81083", nidn: "0008057501", nama: "Otih Jembarwati,S.Psi.,M.A", ttl: "Kuningan, 08/05/1975", masaKerja: "21 Tahun,  0 Bulan, 11 Hari", gol: "Penata (III/c)", jabatan: "Lektor", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "Psikologi", bidang: "Psikologi", tugasTambahan: "-", pendidikan: "S.2 - Universitas Gadjah Mada (Psikologi, 2013)", jenis: "DOSEN", status: "PNS", jk: "P", usia: "50 Tahun,  5 Bulan, 7 Hari", pensiun: "2040-09-01" },
+      { no: 37, nip: "198601202023212020", idAbsen: "81053", nidn: "2020018601", nama: "Pradipta Kurniasanti, S.KM., M. Gizi.", ttl: "Semarang, 20/1/1986", masaKerja: "10 Tahun,  0 Bulan, 4 Hari", gol: "X", jabatan: "Asisten Ahli", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "Ilmu Gizi", bidang: "Gizi", tugasTambahan: "-", pendidikan: "S.2 - Universitas Diponegoro (Magister Ilmu Gizi, 2013)", jenis: "DOSEN", status: "PPPK", jk: "P", usia: "-", pensiun: "-" },
+      { no: 38, nip: "199107092019032014", idAbsen: "19156", nidn: "2009079103", nama: "Puji Lestari, M.P.H.", ttl: "Magelang, 09/07/1991", masaKerja: "7 Tahun,  0 Bulan, 9 Hari", gol: "Penata (III/c)", jabatan: "Lektor", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "Gizi", bidang: "Gizi Institusi", tugasTambahan: "-", pendidikan: "S.2 - Universitas Gadjah Mada (Ilmu Kesehatan Masyarakat, 2017)", jenis: "DOSEN", status: "PNS", jk: "P", usia: "34 Tahun,  4 Bulan, 5 Hari", pensiun: "2056-10-01" },
+      { no: 39, nip: "199109202025052001", idAbsen: "-", nidn: "-", nama: "Ratih Kartika Dewi, A.Md.A.K., S.Si., M.Biomed.", ttl: "Mataram, 20/09/1991", masaKerja: "1 Tahun,  0 Bulan, 7 Hari", gol: "Penata Muda Tk.I (III/b)", jabatan: "Calon Asisten Ahli", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "-", bidang: "-", tugasTambahan: "-", pendidikan: "S.2 - Universitas Gadjah Mada (Ilmu Biomedik, 2018)", jenis: "DOSEN", status: "CPNS", jk: "P", usia: "-", pensiun: "-" },
+      { no: 40, nip: "199201212020122005", idAbsen: "20029", nidn: "2021019204", nama: "Reti Wahyuni, M.Pd.", ttl: "Menyancang (Kab Pesisir Barat), 21/01/1992", masaKerja: "6 Tahun,  0 Bulan, 0 Hari", gol: "Penata Muda Tk.I (III/b)", jabatan: "Asisten Ahli", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "Psikologi", bidang: "Bahasa Inggris", tugasTambahan: "Staf Ahli", pendidikan: "S.2 - Universitas Pendidikan Indonesia (Pendidikan Bahasa Inggris, 2018)", jenis: "DOSEN", status: "PNS", jk: "P", usia: "-", pensiun: "-" },
+      { no: 41, nip: "199310312025212049", idAbsen: "20208", nidn: "-", nama: "Rizki Oktavia, S.Pd.", ttl: "Semarang, 31/10/1993", masaKerja: "4 Tahun,  0 Bulan, 9 Hari", gol: "IX", jabatan: "Pengadministrasi Umum", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "-", bidang: "-", tugasTambahan: "-", pendidikan: "S.1 - Universitas Negeri Semarang (Pendidikan Biologi, 2016)", jenis: "TENDIK", status: "NON PNS - TIDAK TETAP", jk: "P", usia: "-", pensiun: "-" },
+      { no: 42, nip: "199402012025052004", idAbsen: "-", nidn: "-", nama: "Tyan Ferdiana Hikmah, MH.", ttl: "Kab. Tegal, 01/02/1994", masaKerja: "1 Tahun,  0 Bulan, 7 Hari", gol: "Penata Muda Tk.I (III/b)", jabatan: "Calon Asisten Ahli", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "-", bidang: "-", tugasTambahan: "-", pendidikan: "S.2 - Universitas Katolik Soegijapranata Semarang (Hukum Kesehatan, 2017)", jenis: "DOSEN", status: "CPNS", jk: "P", usia: "32 Tahun,  0 Bulan, 10 Hari", pensiun: "2059-02-01" },
+      { no: 43, nip: "199512142025052006", idAbsen: "-", nidn: "-", nama: "Ummi Nabila Azaria, M.Psi., Psikolog.", ttl: "Kota Semarang, 14/12/1995", masaKerja: "1 Tahun,  0 Bulan, 7 Hari", gol: "Penata Muda Tk.I (III/b)", jabatan: "Calon Asisten Ahli", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "-", bidang: "-", tugasTambahan: "-", pendidikan: "S.2 - Universitas Gadjah Mada (Magister Psikologi Profesi, 2020)", jenis: "DOSEN", status: "CPNS", jk: "P", usia: "-", pensiun: "-" },
+      { no: 44, nip: "199812072025052012", idAbsen: "-", nidn: "-", nama: "Unzia Sagita Putri, M.Biomed.", ttl: "Kota Makassar, 07/12/1998", masaKerja: "1 Tahun,  0 Bulan, 7 Hari", gol: "Penata Muda Tk.I (III/b)", jabatan: "Calon Asisten Ahli", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "-", bidang: "-", tugasTambahan: "-", pendidikan: "S.2 - Universitas Hasanuddin (Ilmu Biomedik Konsentrasi Mikrobiologi, 2023)", jenis: "DOSEN", status: "CPNS", jk: "P", usia: "27 Tahun,  6 Bulan, 0 Hari", pensiun: "2063-08-01" },
+      { no: 45, nip: "199307252025052004", idAbsen: "-", nidn: "-", nama: "Utami Harjantini, M.Gz.", ttl: "Kab. Kendal, 25/07/1993", masaKerja: "1 Tahun,  0 Bulan, 7 Hari", gol: "Penata Muda Tk.I (III/b)", jabatan: "Calon Asisten Ahli", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "-", bidang: "-", tugasTambahan: "-", pendidikan: "S.2 - Universitas Sebelas Maret (Ilmu Gizi, 2021)", jenis: "DOSEN", status: "CPNS", jk: "P", usia: "-", pensiun: "-" },
+      { no: 46, nip: "197711022006042004", idAbsen: "11042", nidn: "2002117702", nama: "Wening Wihartati, S.Psi, M.Si", ttl: "Bantul, 02/11/1977", masaKerja: "20 Tahun,  0 Bulan, 8 Hari", gol: "Penata Tk.I (III/d)", jabatan: "Lektor", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "Psikologi", bidang: "Psikologi Klinik", tugasTambahan: "-", pendidikan: "S.2 - Universitas Gadjah Mada (Psikologi, 2005)", jenis: "DOSEN", status: "PNS", jk: "P", usia: "48 Tahun,  11 Bulan, 1 Hari", pensiun: "2042-03-01" },
+      { no: 47, nip: "199105162019032011", idAbsen: "19191", nidn: "0616059102", nama: "Wenny Dwi Kurniati, M.Si", ttl: "Pati, 16/05/1991", masaKerja: "7 Tahun,  0 Bulan, 9 Hari", gol: "Penata Muda Tk.I (III/b)", jabatan: "Asisten Ahli", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "Gizi", bidang: "Sains Dan Teknologi Produk Halal", tugasTambahan: "-", pendidikan: "S.2 - Institut Pertanian Bogor (TEKNOLOGI INDUSTRI PERTANIAN, 2016)", jenis: "DOSEN", status: "PNS", jk: "P", usia: "-", pensiun: "-" },
+      { no: 48, nip: "199605022025052005", idAbsen: "-", nidn: "-", nama: "Widia Adiratna, M.P.H.", ttl: "Temanggung, 02/05/1996", masaKerja: "1 Tahun,  0 Bulan, 7 Hari", gol: "Penata Muda Tk.I (III/b)", jabatan: "Calon Asisten Ahli", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "-", bidang: "-", tugasTambahan: "-", pendidikan: "S.2 - Universitas Gadjah Mada (Ilmu Kesehatan Masyarakat, 2022)", jenis: "DOSEN", status: "CPNS", jk: "P", usia: "29 Tahun,  11 Bulan, 7 Hari", pensiun: "2061-03-01" },
+      { no: 49, nip: "199702212025211034", idAbsen: "19868", nidn: "-", nama: "Yasin Firman, SM.", ttl: "Pekalongan, 21/2/1997", masaKerja: "7 Tahun,  0 Bulan, 1 Hari", gol: "-", jabatan: "Pengadministrasi Umum", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "-", bidang: "-", tugasTambahan: "-", pendidikan: "S.1 - Sekolah Tinggi Ilmu Ekonomi Semarang (Manajemen, 2022)", jenis: "TENDIK", status: "NON PNS - TIDAK TETAP", jk: "L", usia: "-", pensiun: "-" },
+      { no: 50, nip: "199210212019032015", idAbsen: "19197", nidn: "2021109202", nama: "Zana Fitriana Octavia, M.Gizi", ttl: "Bojonegoro, 21/10/1992", masaKerja: "7 Tahun,  0 Bulan, 9 Hari", gol: "Penata Muda Tk.I (III/b)", jabatan: "Asisten Ahli", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "Gizi", bidang: "Gizi Klinik", tugasTambahan: "-", pendidikan: "S.2 - Universitas Diponegoro (Ilmu Gizi, 2017)", jenis: "DOSEN", status: "PNS", jk: "P", usia: "-", pensiun: "-" },
+      { no: 51, nip: "199301162025052002", idAbsen: "-", nidn: "-", nama: "Zulfa Ayuningsih, S.K.M., M.Epid.", ttl: "Kab. Boyolali, 16/01/1993", masaKerja: "1 Tahun,  0 Bulan, 7 Hari", gol: "Penata Muda Tk.I (III/b)", jabatan: "Calon Asisten Ahli", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "-", bidang: "-", tugasTambahan: "-", pendidikan: "S.2 - Universitas Indonesia (Epidemiologi, 2019)", jenis: "DOSEN", status: "CPNS", jk: "P", usia: "-", pensiun: "-" },
+      { no: 52, nip: "196904301996031001", idAbsen: "-", nidn: "-", nama: "M.Munif, S.Ag., M.SI", ttl: "Blora, 30/04/1969", masaKerja: "-", gol: "Pembina Tk I (IV/b)", jabatan: "Kabbag. Tata Usaha", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "-", bidang: "-", tugasTambahan: "-", pendidikan: "S.2 - UIN Walisongo Semarang (-, -)", jenis: "TENDIK", status: "PNS", jk: "L", usia: "-", pensiun: "-" },
+      { no: 53, nip: "197502052006042003", idAbsen: "-", nidn: "2005027503", nama: "Dr. Siti Hikmah, S. Pd. M. Si", ttl: "Lamongan, 5/2/1975", masaKerja: "20 tahun", gol: "Penata Tk. I (III/d)", jabatan: "Lektor", homebase: "Fakultas Psikologi dan Kesehatan", prodi: "-", bidang: "-", tugasTambahan: "-", pendidikan: "S.3 - Universitas Negeri Semarang (Bimbingan Konseling, 2025)", jenis: "DOSEN", status: "PNS", jk: "P", usia: "-", pensiun: "-" }
+    ];
+
+    // ========================================================================
+    // 3. WARM, LOUD, MOBILE-OPTIMIZED WEB AUDIO ENGINE (Zero External Assets)
+    // ========================================================================
+    class HijackedTerminalAudio {
+      constructor() {
+        this.ctx = null;
+        this.masterGain = null;
+        this.compressor = null;
+        this.toneCap = null;
+        this.noiseBuffer = null;
+        this.isLive = true;
+        this.ambientRunning = false;
+        this.humNodes = null;
+        this.typingTimer = null;
+        this.whisperTimer = null;
+        this.touchNodes = null;
+      }
+
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          this.ctx = new AudioCtx();
+
+          // Warm low-pass ceiling (1950 Hz) to eliminate all ear-piercing highs
+          this.toneCap = this.ctx.createBiquadFilter();
+          this.toneCap.type = 'lowpass';
+          this.toneCap.frequency.value = 1950;
+          this.toneCap.Q.value = 0.7;
+
+          // DynamicsCompressor so micro-speakers play loud and full without clipping
+          this.compressor = this.ctx.createDynamicsCompressor();
+          this.compressor.threshold.value = -22;
+          this.compressor.knee.value = 18;
+          this.compressor.ratio.value = 6;
+          this.compressor.attack.value = 0.005;
+          this.compressor.release.value = 0.16;
+
+          // Boosted Master Gain (1.8x)
+          this.masterGain = this.ctx.createGain();
+          this.masterGain.gain.value = this.isLive ? 1.8 : 0.0001;
+
+          this.toneCap.connect(this.compressor);
+          this.compressor.connect(this.masterGain);
+          this.masterGain.connect(this.ctx.destination);
+
+          // Pre-compute 2-second warm brown/pink noise buffer (low CPU & RAM)
+          const len = this.ctx.sampleRate * 2;
+          this.noiseBuffer = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+          const data = this.noiseBuffer.getChannelData(0);
+          let lastOut = 0;
+          for (let i = 0; i < len; i++) {
+            const white = Math.random() * 2 - 1;
+            lastOut = (lastOut + 0.04 * white) / 1.04;
+            data[i] = lastOut * 2.8;
+          }
+        }
+
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume();
+        }
+      }
+
+      startHijackedAtmosphere() {
+        this.init();
+        if (!this.ctx || !this.isLive || this.ambientRunning) return;
+        this.ambientRunning = true;
+
+        try {
+          const now = this.ctx.currentTime;
+
+          // (a) Warm Low-Mid Server/Line Hum (165 Hz & 247 Hz through 420 Hz lowpass)
+          const osc1 = this.ctx.createOscillator();
+          const osc2 = this.ctx.createOscillator();
+          const humFilter = this.ctx.createBiquadFilter();
+          const humGain = this.ctx.createGain();
+
+          osc1.type = 'triangle';
+          osc2.type = 'sine';
+          osc1.frequency.setValueAtTime(165, now);
+          osc2.frequency.setValueAtTime(247, now);
+
+          humFilter.type = 'lowpass';
+          humFilter.frequency.value = 420;
+
+          humGain.gain.setValueAtTime(0.001, now);
+          humGain.gain.linearRampToValueAtTime(0.14, now + 0.6);
+
+          osc1.connect(humFilter);
+          osc2.connect(humFilter);
+          humFilter.connect(humGain);
+          humGain.connect(this.toneCap);
+
+          osc1.start(now);
+          osc2.start(now);
+          this.humNodes = { osc1, osc2, humGain };
+
+          // (b) Remote Keyboard Typing Bursts
+          this.scheduleNextTypingBurst();
+
+          // (c) Muffled Foreign Whisper / Murmur Channel
+          this.scheduleNextWhisperBurst();
+        } catch (e) {}
+      }
+
+      stopHijackedAtmosphere() {
+        this.ambientRunning = false;
+        if (this.typingTimer) {
+          clearTimeout(this.typingTimer);
+          this.typingTimer = null;
+        }
+        if (this.whisperTimer) {
+          clearTimeout(this.whisperTimer);
+          this.whisperTimer = null;
+        }
+        if (this.humNodes && this.ctx) {
+          const { osc1, osc2, humGain } = this.humNodes;
+          this.humNodes = null;
+          try {
+            const now = this.ctx.currentTime;
+            humGain.gain.setValueAtTime(humGain.gain.value, now);
+            humGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+            setTimeout(() => {
+              try { osc1.stop(); osc2.stop(); } catch (e) {}
+            }, 280);
+          } catch (e) {}
+        }
+      }
+
+      // (b) Muffled Woody Keystrokes (300-850 Hz) + Spacebar Thud
+      playSingleKeystroke(isSpacebar = false) {
+        if (!this.ctx || !this.isLive || this.ctx.state !== 'running') return;
+        try {
+          const now = this.ctx.currentTime;
+
+          // Filtered noise burst for mechanical key impact
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          const offset = Math.random() * 1.4;
+
+          const bp = this.ctx.createBiquadFilter();
+          bp.type = 'bandpass';
+          bp.frequency.value = isSpacebar ? 340 : 520 + Math.random() * 310;
+          bp.Q.value = isSpacebar ? 1.8 : 2.4;
+
+          const gain = this.ctx.createGain();
+          const peak = isSpacebar ? 0.34 : 0.22 + Math.random() * 0.08;
+          const dur = isSpacebar ? 0.065 : 0.042;
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(peak, now + 0.004);
+          gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+
+          src.connect(bp);
+          bp.connect(gain);
+          gain.connect(this.toneCap);
+          src.start(now, offset, dur + 0.01);
+
+          // Low woody body resonance
+          const bodyOsc = this.ctx.createOscillator();
+          const bodyGain = this.ctx.createGain();
+          bodyOsc.type = 'triangle';
+          bodyOsc.frequency.setValueAtTime(isSpacebar ? 175 : 260 + Math.random() * 70, now);
+          bodyOsc.frequency.exponentialRampToValueAtTime(95, now + 0.032);
+
+          bodyGain.gain.setValueAtTime(isSpacebar ? 0.16 : 0.09, now);
+          bodyGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.034);
+
+          bodyOsc.connect(bodyGain);
+          bodyGain.connect(this.toneCap);
+          bodyOsc.start(now);
+          bodyOsc.stop(now + 0.036);
+        } catch (e) {}
+      }
+
+      scheduleNextTypingBurst() {
+        if (!this.ambientRunning) return;
+        const delay = 1400 + Math.random() * 3400;
+        this.typingTimer = setTimeout(() => {
+          if (!this.ambientRunning || document.hidden) {
+            this.scheduleNextTypingBurst();
+            return;
+          }
+          const keyCount = 4 + Math.floor(Math.random() * 9);
+          let elapsed = 0;
+          for (let i = 0; i < keyCount; i++) {
+            const isSpace = i === keyCount - 1 && Math.random() > 0.35;
+            const step = 75 + Math.random() * 135;
+            elapsed += step;
+            setTimeout(() => {
+              if (this.ambientRunning && this.isLive && !document.hidden) {
+                this.playSingleKeystroke(isSpace);
+              }
+            }, elapsed);
+          }
+          this.scheduleNextTypingBurst();
+        }, delay);
+      }
+
+      // (c) Subtle Muffled Foreign Whisper / Murmur (Formant-filtered 420 Hz & 1100 Hz)
+      playWhisperPhrase() {
+        if (!this.ctx || !this.isLive || this.ctx.state !== 'running') return;
+        try {
+          const now = this.ctx.currentTime;
+          const syllables = 3 + Math.floor(Math.random() * 4);
+          const totalDur = syllables * 0.28 + 0.15;
+
+          const src = this.ctx.createBufferSource();
+          src.buffer = this.noiseBuffer;
+          src.loop = true;
+
+          // Dual vocal formant bandpass filters (420 Hz chest/vowel + 1100 Hz muffled articulation)
+          const f1 = this.ctx.createBiquadFilter();
+          f1.type = 'bandpass';
+          f1.frequency.setValueAtTime(420, now);
+          f1.Q.value = 3.6;
+
+          const f2 = this.ctx.createBiquadFilter();
+          f2.type = 'bandpass';
+          f2.frequency.setValueAtTime(1100, now);
+          f2.Q.value = 4.2;
+
+          const env = this.ctx.createGain();
+          env.gain.setValueAtTime(0.0008, now);
+
+          // Syllabic cadence envelope
+          let t = now;
+          for (let s = 0; s < syllables; s++) {
+            const sylDur = 0.2 + Math.random() * 0.12;
+            const peak = 0.14 + Math.random() * 0.08;
+            f1.frequency.setValueAtTime(380 + Math.random() * 95, t);
+            f2.frequency.setValueAtTime(980 + Math.random() * 260, t);
+
+            env.gain.linearRampToValueAtTime(peak, t + sylDur * 0.38);
+            env.gain.linearRampToValueAtTime(0.015, t + sylDur);
+            t += sylDur;
+          }
+          env.gain.exponentialRampToValueAtTime(0.0005, t + 0.08);
+
+          src.connect(f1);
+          src.connect(f2);
+          f1.connect(env);
+          f2.connect(env);
+          env.connect(this.toneCap);
+
+          src.start(now, Math.random() * 0.8, totalDur);
+        } catch (e) {}
+      }
+
+      scheduleNextWhisperBurst() {
+        if (!this.ambientRunning) return;
+        const delay = 4200 + Math.random() * 5800;
+        this.whisperTimer = setTimeout(() => {
+          if (this.ambientRunning && this.isLive && !document.hidden) {
+            this.playWhisperPhrase();
+          }
+          this.scheduleNextWhisperBurst();
+        }, delay);
+      }
+
+      // Interactive SFX (a): Soft warm mechanical relay tick
+      playRelayTick() {
+        if (!this.isLive) return;
+        this.init();
+        if (!this.ctx) return;
+
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(380, now);
+          osc.frequency.exponentialRampToValueAtTime(135, now + 0.032);
+
+          gain.gain.setValueAtTime(0.24, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+
+          osc.connect(gain);
+          gain.connect(this.toneCap);
+          osc.start(now);
+          osc.stop(now + 0.038);
+        } catch (e) {}
+      }
+
+      // Interactive SFX (b): Deep low-mid magnetic latch for Subject Dossier
+      playMagneticLatch(opening = true) {
+        if (!this.isLive) return;
+        this.init();
+        if (!this.ctx) return;
+
+        try {
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+
+          osc.type = 'sine';
+          if (opening) {
+            osc.frequency.setValueAtTime(140, now);
+            osc.frequency.exponentialRampToValueAtTime(240, now + 0.14);
+          } else {
+            osc.frequency.setValueAtTime(230, now);
+            osc.frequency.exponentialRampToValueAtTime(135, now + 0.14);
+          }
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.28, now + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+          osc.connect(gain);
+          gain.connect(this.toneCap);
+          osc.start(now);
+          osc.stop(now + 0.16);
+        } catch (e) {}
+      }
+
+      // Interactive SFX (c): Tactile sub-mid pulse (190 Hz -> 145 Hz) + modem handshake click
+      startTouchIntercept() {
+        if (!this.isLive) return;
+        this.init();
+        if (!this.ctx || this.touchNodes) return;
+
+        try {
+          const now = this.ctx.currentTime;
+
+          // Modem handshake click
+          const clickOsc = this.ctx.createOscillator();
+          const clickGain = this.ctx.createGain();
+          clickOsc.type = 'square';
+          clickOsc.frequency.setValueAtTime(620, now);
+          clickOsc.frequency.setValueAtTime(440, now + 0.015);
+          clickGain.gain.setValueAtTime(0.14, now);
+          clickGain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+          clickOsc.connect(clickGain);
+          clickGain.connect(this.toneCap);
+          clickOsc.start(now);
+          clickOsc.stop(now + 0.038);
+
+          // Tactile sub-mid pulse (190 Hz -> 145 Hz)
+          const pulseOsc = this.ctx.createOscillator();
+          const pulseGain = this.ctx.createGain();
+          pulseOsc.type = 'triangle';
+          pulseOsc.frequency.setValueAtTime(190, now);
+          pulseOsc.frequency.exponentialRampToValueAtTime(145, now + 0.22);
+
+          pulseGain.gain.setValueAtTime(0.001, now);
+          pulseGain.gain.linearRampToValueAtTime(0.26, now + 0.03);
+
+          pulseOsc.connect(pulseGain);
+          pulseGain.connect(this.toneCap);
+          pulseOsc.start(now);
+
+          this.touchNodes = { pulseOsc, pulseGain };
+        } catch (e) {}
+      }
+
+      stopTouchIntercept() {
+        if (!this.touchNodes || !this.ctx) return;
+        const { pulseOsc, pulseGain } = this.touchNodes;
+        this.touchNodes = null;
+        try {
+          const now = this.ctx.currentTime;
+          pulseGain.gain.cancelScheduledValues(now);
+          pulseGain.gain.setValueAtTime(pulseGain.gain.value, now);
+          pulseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+          setTimeout(() => {
+            try { pulseOsc.stop(); } catch (e) {}
+          }, 140);
+        } catch (e) {}
+      }
+
+      toggleLive() {
+        this.init();
+        this.isLive = !this.isLive;
+        if (this.ctx && this.masterGain) {
+          const now = this.ctx.currentTime;
+          this.masterGain.gain.cancelScheduledValues(now);
+          if (this.isLive) {
+            this.masterGain.gain.setValueAtTime(1.8, now);
+            this.startHijackedAtmosphere();
+          } else {
+            this.stopTouchIntercept();
+            this.stopHijackedAtmosphere();
+            this.masterGain.gain.setValueAtTime(0.0001, now);
+          }
+        }
+        return this.isLive;
+      }
+    }
+
+    const audio = new HijackedTerminalAudio();
+
+    // ========================================================================
+    // 4. APPLICATION STATE & DOM REFERENCES
+    // ========================================================================
+    const state = {
+      activeTab: 'students', // 'students' | 'staff'
+      query: '',
+      category: 'ALL',
+      sortKey: 'no',
+      sortAsc: true,
+      maskSensitive: false,
+      filtered: [],
+      dossierIdx: -1
+    };
+
+    const dom = {
+      gateway: document.getElementById('gateway'),
+      btnEnter: document.getElementById('btn-enter'),
+      interceptBanner: document.getElementById('intercept-banner'),
+      pointerReadout: document.getElementById('pointer-readout'),
+      utcClock: document.getElementById('utc-clock'),
+      btnAudio: document.getElementById('btn-audio'),
+      btnMask: document.getElementById('btn-mask'),
+      btnExport: document.getElementById('btn-export'),
+      tabStudents: document.getElementById('tab-students'),
+      tabStaff: document.getElementById('tab-staff'),
+      tabStudentsTag: document.getElementById('tab-students-tag'),
+      tabStaffTag: document.getElementById('tab-staff-tag'),
+      searchInput: document.getElementById('search-input'),
+      btnClear: document.getElementById('btn-clear'),
+      categoryFilter: document.getElementById('category-filter'),
+      matchCount: document.getElementById('match-count'),
+      fileMeta: document.getElementById('file-meta'),
+      tableHead: document.getElementById('table-head'),
+      tableBody: document.getElementById('table-body'),
+      emptyMsg: document.getElementById('empty-msg'),
+      logFeed: document.getElementById('log-feed'),
+      dossierModal: document.getElementById('dossier-modal'),
+      dossierTitle: document.getElementById('dossier-title'),
+      dossierBody: document.getElementById('dossier-body'),
+      copyNotice: document.getElementById('copy-notice'),
+      btnCloseModal: document.getElementById('btn-close-modal'),
+      btnPrev: document.getElementById('btn-prev'),
+      btnNext: document.getElementById('btn-next'),
+      btnCopy: document.getElementById('btn-copy')
+    };
+
+    // ========================================================================
+    // 5. HELPERS & RENDERING
+    // ========================================================================
+    function esc(val) {
+      if (val === null || val === undefined) return '-';
+      return String(val)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function maskVal(val) {
+      const safe = esc(val);
+      if (!state.maskSensitive || safe === '-') return safe;
+      return '<span class="redacted">[REDACTED]</span>';
+    }
+
+    function addLog(tag, text, alert = false) {
+      const div = document.createElement('div');
+      const ts = new Date().toISOString().slice(11, 19);
+      const color = alert ? 'var(--crimson)' : 'var(--phosphor)';
+      div.innerHTML = `<span style="color:var(--dim);">[${ts}]</span> <span style="color:${color};">[${esc(tag)}]</span> ${esc(text)}`;
+      dom.logFeed.appendChild(div);
+      while (dom.logFeed.children.length > 12) {
+        dom.logFeed.removeChild(dom.logFeed.firstChild);
+      }
+      dom.logFeed.scrollTop = dom.logFeed.scrollHeight;
+    }
+
+    function setupCategoryOptions() {
+      state.category = 'ALL';
+      if (state.activeTab === 'students') {
+        const opts = ['ALL', 'MANDIRI PRESTASI', 'MANDIRI TES', 'SNBT', 'SNBP', 'MANDIRI PRESTASI (JALUR KERJASAMA)'];
+        dom.categoryFilter.innerHTML = opts
+          .map(o => `<option value="${esc(o)}">${o === 'ALL' ? 'JALUR_MASUK: ALL' : esc(o)}</option>`)
+          .join('');
+      } else {
+        const opts = ['ALL', 'DOSEN', 'TENDIK', 'PNS', 'CPNS', 'PPPK', 'NON PNS - TIDAK TETAP'];
+        dom.categoryFilter.innerHTML = opts
+          .map(o => `<option value="${esc(o)}">${o === 'ALL' ? 'KATEGORI_PEGAWAI: ALL' : esc(o)}</option>`)
+          .join('');
+      }
+    }
+
+    function updateFilteredData() {
+      const q = state.query.trim().toLowerCase();
+      const source = state.activeTab === 'students' ? PSIKOLOGI_KELAS_C : PEGAWAI_FPK_OKT25;
+
+      const list = source.filter(row => {
+        if (state.activeTab === 'students') {
+          if (state.category !== 'ALL' && row.jalur !== state.category) return false;
+          if (!q) return true;
+          return (
+            String(row.no) === q ||
+            row.nama.toLowerCase().includes(q) ||
+            row.nim.toLowerCase().includes(q) ||
+            row.noDaftar.toLowerCase().includes(q) ||
+            row.jalur.toLowerCase().includes(q) ||
+            row.telp.toLowerCase().includes(q)
+          );
+        } else {
+          if (state.category !== 'ALL') {
+            if (row.jenis !== state.category && row.status !== state.category) return false;
+          }
+          if (!q) return true;
+          return (
+            String(row.no) === q ||
+            row.nama.toLowerCase().includes(q) ||
+            row.nip.toLowerCase().includes(q) ||
+            row.idAbsen.toLowerCase().includes(q) ||
+            row.jabatan.toLowerCase().includes(q) ||
+            row.prodi.toLowerCase().includes(q) ||
+            row.status.toLowerCase().includes(q) ||
+            row.jenis.toLowerCase().includes(q)
+          );
+        }
+      });
+
+      const key = state.sortKey;
+      const dir = state.sortAsc ? 1 : -1;
+      list.sort((a, b) => {
+        const va = a[key];
+        const vb = b[key];
+        if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * dir;
+        return String(va || '').localeCompare(String(vb || ''), 'id') * dir;
+      });
+
+      state.filtered = list;
+      renderTable();
+    }
+
+    function sortIndicator(col) {
+      if (state.sortKey !== col) return ' ↕';
+      return state.sortAsc ? ' ▲' : ' ▼';
+    }
+
+    function renderTable() {
+      const total = state.activeTab === 'students' ? PSIKOLOGI_KELAS_C.length : PEGAWAI_FPK_OKT25.length;
+      dom.matchCount.textContent = `${state.filtered.length} / ${total}`;
+
+      if (state.activeTab === 'students') {
+        dom.fileMeta.textContent = 'VOLUME: PSIKOLOGI_KELAS_C // 43 RECORDS (SEQ #05 PURGED)';
+        dom.tableHead.innerHTML = `
+          <tr>
+            <th data-sort="no">No${sortIndicator('no')}</th>
+            <th data-sort="nama">Nama${sortIndicator('nama')}</th>
+            <th data-sort="jalur">Jalur Masuk${sortIndicator('jalur')}</th>
+            <th data-sort="noDaftar">No. Pendaftaran${sortIndicator('noDaftar')}</th>
+            <th data-sort="nim">NIM${sortIndicator('nim')}</th>
+            <th data-sort="telp">No. Telp${sortIndicator('telp')}</th>
+          </tr>
+        `;
+      } else {
+        dom.fileMeta.textContent = 'VOLUME: PEGAWAI_FPK_OKT25 // 53 RECORDS';
+        dom.tableHead.innerHTML = `
+          <tr>
+            <th data-sort="no">No${sortIndicator('no')}</th>
+            <th data-sort="nama">Nama Lengkap${sortIndicator('nama')}</th>
+            <th data-sort="nip">NIP/ID${sortIndicator('nip')}</th>
+            <th data-sort="jenis">Jenis${sortIndicator('jenis')}</th>
+            <th data-sort="jabatan">Jabatan${sortIndicator('jabatan')}</th>
+            <th data-sort="prodi">Unit/Prodi${sortIndicator('prodi')}</th>
+            <th data-sort="status">Status${sortIndicator('status')}</th>
+          </tr>
+        `;
+      }
+
+      dom.tableHead.querySelectorAll('th[data-sort]').forEach(th => {
+        th.addEventListener('click', () => {
+          const col = th.getAttribute('data-sort');
+          if (state.sortKey === col) {
+            state.sortAsc = !state.sortAsc;
+          } else {
+            state.sortKey = col;
+            state.sortAsc = true;
+          }
+          audio.playRelayTick();
+          updateFilteredData();
+        });
+      });
+
+      if (state.filtered.length === 0) {
+        dom.tableBody.innerHTML = '';
+        dom.emptyMsg.style.display = 'block';
+        return;
+      }
+      dom.emptyMsg.style.display = 'none';
+
+      if (state.activeTab === 'students') {
+        dom.tableBody.innerHTML = state.filtered
+          .map((r, idx) => `
+            <tr data-idx="${idx}">
+              <td class="col-no">${String(r.no).padStart(2, '0')}</td>
+              <td class="col-name">${esc(r.nama)}</td>
+              <td>${esc(r.jalur)}</td>
+              <td>${maskVal(r.noDaftar)}</td>
+              <td class="col-id">${esc(r.nim)}</td>
+              <td>${maskVal(r.telp)}</td>
+            </tr>
+          `)
+          .join('');
+      } else {
+        dom.tableBody.innerHTML = state.filtered
+          .map((r, idx) => {
+            const unit = r.prodi !== '-' ? r.prodi : r.homebase;
+            return `
+              <tr data-idx="${idx}">
+                <td class="col-no">${String(r.no).padStart(2, '0')}</td>
+                <td class="col-name">${esc(r.nama)}</td>
+                <td class="col-id">${maskVal(r.nip)}</td>
+                <td>${esc(r.jenis)}</td>
+                <td>${esc(r.jabatan)}</td>
+                <td>${esc(unit)}</td>
+                <td>${esc(r.status)}</td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      dom.tableBody.querySelectorAll('tr[data-idx]').forEach(tr => {
+        tr.addEventListener('click', () => {
+          const idx = parseInt(tr.getAttribute('data-idx'), 10);
+          openDossier(idx);
+        });
+      });
+    }
+
+    // ========================================================================
+    // 6. SUBJECT DOSSIER MODAL
+    // ========================================================================
+    function openDossier(idx) {
+      if (idx < 0 || idx >= state.filtered.length) return;
+      state.dossierIdx = idx;
+      const item = state.filtered[idx];
+      const padNo = String(item.no).padStart(2, '0');
+
+      audio.playMagneticLatch(true);
+      dom.copyNotice.style.display = 'none';
+      dom.dossierTitle.textContent = `SUBJECT_DOSSIER // #${padNo}`;
+
+      let rows = [];
+      if (state.activeTab === 'students') {
+        rows = [
+          ['NO_URUT', padNo],
+          ['NAMA', item.nama],
+          ['JALUR_MASUK', item.jalur],
+          ['NO_PENDAFTARAN', state.maskSensitive ? '[REDACTED]' : item.noDaftar],
+          ['NIM', item.nim],
+          ['NO_TELP', state.maskSensitive ? '[REDACTED]' : item.telp]
+        ];
+      } else {
+        rows = [
+          ['NO_URUT', padNo],
+          ['NIP', state.maskSensitive ? '[REDACTED]' : item.nip],
+          ['ID_ABSEN', state.maskSensitive ? '[REDACTED]' : item.idAbsen],
+          ['NIDN', state.maskSensitive ? '[REDACTED]' : item.nidn],
+          ['NAMA', item.nama],
+          ['TTL', state.maskSensitive ? '[REDACTED]' : item.ttl],
+          ['MASA_KERJA', item.masaKerja],
+          ['GOL_RUANG', item.gol],
+          ['JABATAN', item.jabatan],
+          ['HOMEBASE', item.homebase],
+          ['PRODI', item.prodi],
+          ['BIDANG_ILMU', item.bidang],
+          ['TUGAS_TAMBAHAN', item.tugasTambahan],
+          ['PENDIDIKAN', item.pendidikan],
+          ['JENIS', item.jenis],
+          ['STATUS', item.status],
+          ['JK', item.jk],
+          ['USIA', item.usia],
+          ['PENSIUN', item.pensiun]
+        ];
+      }
+
+      dom.dossierBody.innerHTML = rows
+        .map(([k, v]) => `
+          <div class="dossier-row">
+            <div class="dossier-key">${esc(k)}:</div>
+            <div class="dossier-val">${esc(v)}</div>
+          </div>
+        `)
+        .join('');
+
+      dom.dossierModal.classList.remove('hidden');
+      addLog('INSPECT', `Opened dossier #${padNo} (${item.nama.slice(0, 20)})`);
+    }
+
+    function closeDossier() {
+      if (dom.dossierModal.classList.contains('hidden')) return;
+      audio.playMagneticLatch(false);
+      dom.dossierModal.classList.add('hidden');
+      state.dossierIdx = -1;
+    }
+
+    function copyDossierText() {
+      if (state.dossierIdx < 0) return;
+      const item = state.filtered[state.dossierIdx];
+      const text = Object.entries(item)
+        .map(([k, v]) => `${k.toUpperCase()}: ${v}`)
+        .join('\n');
+
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        audio.playRelayTick();
+        dom.copyNotice.style.display = 'block';
+        addLog('COPY', `Dossier #${item.no} buffered.`);
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    // ========================================================================
+    // 7. CSV EXPORT
+    // ========================================================================
+    function exportCsv() {
+      audio.playRelayTick();
+      if (!state.filtered.length) return;
+      const keys = Object.keys(state.filtered[0]);
+      const lines = [
+        keys.join(','),
+        ...state.filtered.map(row =>
+          keys.map(k => `"${String(row[k] ?? '').replace(/"/g, '""')}"`).join(',')
+        )
+      ];
+      const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = state.activeTab === 'students' ? 'psikologi_kelas_c.csv' : 'pegawai_fpk_okt25.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      addLog('EXPORT', `Exported ${state.filtered.length} records to CSV.`, true);
+    }
+
+    // ========================================================================
+    // 8. SCREEN TOUCH / INTERCEPT FEEDBACK & LIFECYCLE
+    // ========================================================================
+    function spawnTouchReticle(x, y) {
+      const el = document.createElement('div');
+      el.className = 'touch-reticle';
+      el.style.left = `${x}px`;
+      el.style.top = `${y}px`;
+      document.body.appendChild(el);
+      setTimeout(() => {
+        if (el.parentNode) el.parentNode.removeChild(el);
+      }, 660);
+    }
+
+    function onScreenPressDown(x, y, isTouch) {
+      if (document.activeElement === dom.searchInput) return;
+      document.body.classList.add('intercept-active');
+      dom.interceptBanner.textContent = '[ INPUT_STREAM: INTERCEPTED ]';
+      dom.interceptBanner.style.color = 'var(--crimson)';
+      dom.pointerReadout.textContent = `POS: ${String(Math.round(x)).padStart(3, '0')},${String(Math.round(y)).padStart(3, '0')}`;
+
+      spawnTouchReticle(x, y);
+      audio.startTouchIntercept();
+
+      if (isTouch && navigator.vibrate) {
+        try { navigator.vibrate(14); } catch (e) {}
+      }
+    }
+
+    function onScreenPressUp() {
+      document.body.classList.remove('intercept-active');
+      dom.interceptBanner.textContent = '[ CHANNEL: LISTENING ]';
+      dom.interceptBanner.style.color = 'var(--dim)';
+      audio.stopTouchIntercept();
+    }
+
+    function switchTab(tab) {
+      if (state.activeTab === tab) return;
+      state.activeTab = tab;
+      state.sortKey = 'no';
+      state.sortAsc = true;
+      audio.playRelayTick();
+
+      if (tab === 'students') {
+        dom.tabStudents.classList.add('active');
+        dom.tabStaff.classList.remove('active');
+        dom.tabStudentsTag.textContent = '[MOUNTED]';
+        dom.tabStudentsTag.style.color = 'var(--crimson)';
+        dom.tabStaffTag.textContent = '[STANDBY]';
+        dom.tabStaffTag.style.color = 'var(--dim)';
+        addLog('MOUNT', 'Switched volume -> PSIKOLOGI_KELAS_C (43)');
+      } else {
+        dom.tabStaff.classList.add('active');
+        dom.tabStudents.classList.remove('active');
+        dom.tabStaffTag.textContent = '[MOUNTED]';
+        dom.tabStaffTag.style.color = 'var(--crimson)';
+        dom.tabStudentsTag.textContent = '[STANDBY]';
+        dom.tabStudentsTag.style.color = 'var(--dim)';
+        addLog('MOUNT', 'Switched volume -> PEGAWAI_FPK_OKT25 (53)');
+      }
+
+      setupCategoryOptions();
+      updateFilteredData();
+    }
+
+    // Unlock Gateway & Start Hijacked Terminal Audio Immediately
+    function enterArchive() {
+      if (dom.gateway.classList.contains('hidden')) return;
+      dom.gateway.classList.add('hidden');
+      audio.isLive = true;
+      audio.startHijackedAtmosphere();
+      audio.playMagneticLatch(true);
+      addLog('REMOTE', 'Session connected. Audio carrier live.', true);
+    }
+
+    function init() {
+      // Lightweight 1-second UTC clock (pauses automatically when tab hidden)
+      const updateClock = () => {
+        if (!document.hidden) {
+          dom.utcClock.textContent = new Date().toISOString().slice(11, 19);
+        }
+      };
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      // Gateway entry: tapping anywhere on gateway or clicking [ ENTER ARCHIVE ] unlocks audio immediately
+      dom.gateway.addEventListener('click', enterArchive);
+      dom.gateway.addEventListener('touchstart', enterArchive, { passive: true });
+      dom.btnEnter.addEventListener('click', (e) => {
+        e.stopPropagation();
+        enterArchive();
+      });
+
+      // Audio Toggle ([ AUDIO: LIVE ] / [ AUDIO: MUTED ])
+      dom.btnAudio.addEventListener('click', () => {
+        const live = audio.toggleLive();
+        if (live) {
+          audio.playRelayTick();
+          dom.btnAudio.textContent = '[ AUDIO: LIVE ]';
+          dom.btnAudio.className = 'btn btn-active-green';
+          addLog('AUDIO', 'Remote audio stream enabled.');
+        } else {
+          dom.btnAudio.textContent = '[ AUDIO: MUTED ]';
+          dom.btnAudio.className = 'btn';
+          addLog('AUDIO', 'Remote audio stream muted.');
+        }
+      });
+
+      // Mask Sensitive Toggle
+      dom.btnMask.addEventListener('click', () => {
+        state.maskSensitive = !state.maskSensitive;
+        audio.playRelayTick();
+        if (state.maskSensitive) {
+          dom.btnMask.textContent = '[ MASK SENSITIVE: ON ]';
+          dom.btnMask.className = 'btn btn-active-crimson';
+          addLog('PRIVACY', 'Sensitive fields redacted.');
+        } else {
+          dom.btnMask.textContent = '[ MASK SENSITIVE: OFF ]';
+          dom.btnMask.className = 'btn';
+          addLog('PRIVACY', 'Redaction lifted.');
+        }
+        renderTable();
+      });
+
+      // CSV Export
+      dom.btnExport.addEventListener('click', exportCsv);
+
+      // Tabs
+      dom.tabStudents.addEventListener('click', () => switchTab('students'));
+      dom.tabStaff.addEventListener('click', () => switchTab('staff'));
+
+      // Search & Category Filter
+      dom.searchInput.addEventListener('input', (e) => {
+        state.query = e.target.value;
+        dom.btnClear.style.display = state.query ? 'inline' : 'none';
+        updateFilteredData();
+      });
+
+      dom.btnClear.addEventListener('click', () => {
+        state.query = '';
+        dom.searchInput.value = '';
+        dom.btnClear.style.display = 'none';
+        audio.playRelayTick();
+        updateFilteredData();
+      });
+
+      dom.categoryFilter.addEventListener('change', (e) => {
+        state.category = e.target.value;
+        audio.playRelayTick();
+        updateFilteredData();
+      });
+
+      // Modal Controls
+      dom.btnCloseModal.addEventListener('click', closeDossier);
+      dom.dossierModal.addEventListener('click', (e) => {
+        if (e.target === dom.dossierModal) closeDossier();
+      });
+      dom.btnPrev.addEventListener('click', () => {
+        if (state.dossierIdx > 0) openDossier(state.dossierIdx - 1);
+      });
+      dom.btnNext.addEventListener('click', () => {
+        if (state.dossierIdx < state.filtered.length - 1) openDossier(state.dossierIdx + 1);
+      });
+      dom.btnCopy.addEventListener('click', copyDossierText);
+
+      document.addEventListener('keydown', (e) => {
+        if (!dom.dossierModal.classList.contains('hidden')) {
+          if (e.key === 'Escape') closeDossier();
+          if (e.key === 'ArrowLeft' && state.dossierIdx > 0) openDossier(state.dossierIdx - 1);
+          if (e.key === 'ArrowRight' && state.dossierIdx < state.filtered.length - 1) openDossier(state.dossierIdx + 1);
+        }
+      });
+
+      // Screen Touch & Pointer Intercept Listeners (Passive, zero lag)
+      window.addEventListener('mousedown', (e) => onScreenPressDown(e.clientX, e.clientY, false), { passive: true });
+      window.addEventListener('mouseup', onScreenPressUp, { passive: true });
+      window.addEventListener('touchstart', (e) => {
+        if (e.touches && e.touches[0]) {
+          onScreenPressDown(e.touches[0].clientX, e.touches[0].clientY, true);
+        }
+      }, { passive: true });
+      window.addEventListener('touchend', onScreenPressUp, { passive: true });
+      window.addEventListener('touchcancel', onScreenPressUp, { passive: true });
+
+      // Pause background audio schedulers when tab/browser is hidden to save battery & CPU
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) {
+          onScreenPressUp();
+          if (audio.ctx && audio.ctx.state === 'running') {
+            audio.ctx.suspend();
+          }
+        } else if (audio.isLive && dom.gateway.classList.contains('hidden')) {
+          if (audio.ctx && audio.ctx.state === 'suspended') {
+            audio.ctx.resume();
+          }
+        }
+      });
+
+      // Initial render
+      setupCategoryOptions();
+      updateFilteredData();
+    }
+
+    window.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
